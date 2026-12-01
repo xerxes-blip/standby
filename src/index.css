@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #05080f;
+  --color-night: #0a101d;
+  --color-panel: #0e1626;
+  --color-panel2: #131d31;
+  --color-line: #1e2b45;
+  --color-teal: #2ee6c5;
+  --color-teal-deep: #10b5a0;
+  --color-fog: #93a4c3;
+  --color-snow: #e8eef8;
+  --color-safe: #22c55e;
+  --color-warn: #f5a524;
+  --color-danger: #f04848;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html { background: var(--color-ink); color-scheme: dark; }
+body { @apply bg-ink text-snow font-sans antialiased; min-height: 100vh; }
+::selection { background: color-mix(in srgb, var(--color-teal) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; border-radius: 6px; }
+
+.grid-bg {
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% -10%, color-mix(in srgb, var(--color-teal) 16%, transparent), transparent 70%),
+    linear-gradient(to right, color-mix(in srgb, var(--color-line) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 45%, transparent) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+}
+@utility card { @apply rounded-2xl border border-line bg-panel/80 backdrop-blur; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn-primary { @apply btn bg-teal text-ink hover:bg-teal/90 shadow-[0_0_24px_-6px_var(--color-teal)]; }
+@utility btn-ghost { @apply btn border border-line bg-panel2/60 text-snow hover:border-teal/50 hover:text-teal; }
+@utility input { @apply w-full rounded-xl border border-line bg-night px-4 py-3 text-sm text-snow placeholder:text-fog/60 focus:border-teal/70 focus:outline-none focus:ring-2 focus:ring-teal/25; }
+@utility label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-fog; }
+
+@keyframes pulse-ring { 0% { transform: scale(.8); opacity: .7 } 100% { transform: scale(1.8); opacity: 0 } }
+.pulse-ring { animation: pulse-ring 2.4s cubic-bezier(.2,.6,.4,1) infinite; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.rise { animation: rise .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .pulse-ring, .rise { animation: none } }
