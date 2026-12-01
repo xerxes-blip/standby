@@ -35,7 +35,7 @@ npm run build && npm run preview   # http://localhost:4173
 Other scripts:
 
 ```bash
-npm test             # vitest: heuristics engine unit tests
+npm test             # vitest: engine + TapeOut circuit tests (71)
 npm run screenshots  # Playwright headless screenshots -> screenshots-review/ (needs preview running; npx playwright install chromium once)
 npm run zip          # source zip (no node_modules) -> standby-mvp.zip
 ```
@@ -54,16 +54,34 @@ Out of the box STANDBY uses only on-device heuristics, with no API keys and no n
 
 Links are then also checked against **Google Safe Browsing v4** and VirusTotal URL reports. Files are looked up on **VirusTotal by SHA-256 hash only**, and the file itself is never uploaded. The scanner header shows `Live threat intel: on`.
 
+## TapeOut on X Layer (hackathon build)
+
+STANDBY's final **safe / warn / block** decision is a public **TapeOut circuit on X Layer** (chain 196).
+
+- `src/tapeout/policy.ts`: the policy. It has 8 binary risk flags in (4 critical, 4 minor) and 2 bits out (`0x00` safe, `0x01` warn, `0x03` block), built as a **28-NAND** netlist (196 bytes) in TapeOut's on-chain format.
+- `src/tapeout/flags.ts`: maps the engine's findings to the 8 flags. Only these bits ever leave the device.
+- `src/tapeout/xlayer.ts`: a viem client for `eval(id, inputs)`, `circuitInfo`, `netlist` (read-only, no wallet). It is lazy-loaded only in on-chain mode.
+- `src/tapeout/index.ts`: runs `eval()` on chain when `VITE_TAPEOUT_PROCESSOR` and `VITE_TAPEOUT_CIRCUIT_ID` are set. On first use it verifies that the on-chain netlist equals the policy for all 256 inputs. Otherwise, or if the RPC fails, it simulates the identical gates locally and labels the result **"simulated (not yet on-chain)"**.
+- The UI shows a policy panel on every alert ("Verified on TapeOut / X Layer" badge, flags, raw `eval` I/O, OKLink links). The voice alert mentions the on-chain verdict. The landing page has an "On-chain" explainer, and `#/tapeout` is a "How STANDBY uses TapeOut" page with a live playground and downloads.
+- `circuit/`: the netlist hex, a JSON spec, the **tapeout.net canvas file**, a BLIF and the full truth table (`npm run circuit` regenerates them).
+- `TAPEOUT.md`: **step-by-step tape-out with your own wallet** (tapeout.net UI or `scripts/tapeout.mjs`), with live fee checks and costs (≈ 0.0038 OKB).
+- `npm run tapeout:rehearsal`: a free, read-only mainnet rehearsal through `eth_simulateV1`. It mints NAND, tapes out, then runs `eval` on all 256 inputs (256/256 match on 2 Dec 2026).
+- `npm run rehearsal-rpc`: a local RPC that answers as if the circuit were already taped out. Use it only for UI demos; the badge shows **REHEARSAL**.
+- `submission/`: draft form answers, the demo-video script and hosting options.
+
 ## Project layout
 
 ```
 src/engine/      pure TypeScript heuristics (no DOM): link, message, file, wallet, network, seed, scoring
 src/pages/       Landing, Scan (all tabs), Admin
 src/components/  AlertCard, Nav/Footer, Logo
-src/lib/         localStorage (history, waitlist, CSV), voice, optional intel hooks
+src/lib/         localStorage (history, waitlist, CSV), voice, optional intel hooks, usePolicy
+src/tapeout/     TapeOut policy circuit, netlist tools, flag extractor, X Layer client
+circuit/         generated circuit artifacts (netlist, canvas file, BLIF, truth table)
+submission/      hackathon form answers, demo script, hosting notes
 server/          optional threat-intel proxy (Node, no deps)
-tests/           vitest unit tests for the engine
-scripts/         screenshots + zip helpers
+tests/           vitest unit tests for the engine and the TapeOut circuit
+scripts/         screenshots, zip, circuit build, tape-out (plan/send), mainnet rehearsal, rehearsal RPC, processor survey
 ```
 
 ## Honest limitations

@@ -5,6 +5,8 @@ import { mkdirSync } from 'node:fs'
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:4173/'
 const OUT = new URL('../screenshots-review/', import.meta.url).pathname
+// MODE=rehearsal: only the on-chain badge shots (run against a build that uses scripts/rehearsal-rpc.mjs)
+const MODE = process.env.MODE ?? 'default'
 mkdirSync(OUT, { recursive: true })
 
 const browser = await chromium.launch()
@@ -13,6 +15,26 @@ await ctx.addInitScript(() => localStorage.setItem('standby.voice.v1', 'false'))
 const page = await ctx.newPage()
 const go = async (hash) => { await page.goto(BASE + '#' + hash); await page.waitForLoadState('networkidle') }
 const shot = async (name, full = false) => { await page.waitForTimeout(500); await page.screenshot({ path: OUT + name, fullPage: full }); console.log('saved', name) }
+
+const waitPolicy = () => page.waitForSelector('[data-policy-source]:not([data-policy-source="pending"])', { timeout: 30000 })
+
+if (MODE === 'rehearsal') {
+  await go('/scan/wallet')
+  await page.getByRole('button', { name: 'Unlimited approve' }).click()
+  await waitPolicy()
+  await shot('23-wallet-verified-onchain-REHEARSAL.png', true)
+  await go('/scan/link')
+  await page.getByRole('button', { name: 'Fake MetaMask' }).click()
+  await waitPolicy()
+  await shot('24-link-verified-onchain-REHEARSAL.png', true)
+  await go('/tapeout')
+  await page.getByRole('button', { name: /Claim your airdrop/ }).click()
+  await page.waitForSelector('[data-testid="tapeout-badge"][data-state="onchain"]', { timeout: 30000 })
+  await page.waitForSelector('[data-testid="play-verdict"]')
+  await shot('25-tapeout-page-onchain-REHEARSAL.png', true)
+  await browser.close()
+  process.exit(0)
+}
 
 await go('/')
 await shot('01-landing-hero.png')
@@ -35,6 +57,7 @@ await shot('06-scan-file.png', true)
 
 await go('/scan/wallet')
 await page.getByRole('button', { name: 'Unlimited approve' }).click()
+await waitPolicy()
 await shot('07-scan-wallet.png', true)
 
 await go('/scan/network')
@@ -58,6 +81,20 @@ await page.getByRole('button', { name: 'Join early access' }).click()
 await shot('10-survey-done.png')
 await go('/admin')
 await shot('11-admin-research.png', true)
+
+// TapeOut (simulated, not yet on-chain)
+await go('/?s=on-chain')
+await page.waitForTimeout(800)
+await shot('20-landing-onchain-section.png')
+await go('/tapeout')
+await page.getByRole('button', { name: /Shortened http link/ }).click()
+await page.waitForSelector('[data-testid="play-verdict"]')
+await shot('21-tapeout-page-simulated.png', true)
+await go('/scan/message')
+await page.getByRole('button', { name: 'Bank SMS' }).click()
+await waitPolicy()
+await page.locator('[aria-label="On-chain policy verdict"]').screenshot({ path: OUT + '22-policy-panel-simulated.png' })
+console.log('saved 22-policy-panel-simulated.png')
 
 // Mobile
 const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true })

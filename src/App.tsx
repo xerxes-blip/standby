@@ -3,6 +3,7 @@ import { Footer, Nav } from './components/Nav'
 import Admin from './pages/Admin'
 import Landing from './pages/Landing'
 import Scan from './pages/Scan'
+import Tapeout from './pages/Tapeout'
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
           <Route path="/scan" element={<Navigate to="/scan/link" replace />} />
           <Route path="/scan/:tab" element={<Scan />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/tapeout" element={<Tapeout />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

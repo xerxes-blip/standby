@@ -1,0 +1,253 @@
+{
+  "name": "STANDBY risk policy v1",
+  "nIn": 8,
+  "nOut": 2,
+  "gateCount": 28,
+  "nNand": 28,
+  "nLatch": 0,
+  "bytes": 196,
+  "netlist": "0x000000020000020000000300000300000004000004000000050000050000000a00000b0000000c00000d0000000600000600000007000007000000080000080000000900000900000010000012000000110000130000000e00000e0000000f00000f0000001400001400000015000015000000160000170000001a00001a000000180000190000001c00001c00000006000008000000070000090000001f00001f000000200000140000001e000021000000220000220000001b00001d0000001b000023",
+  "tapeoutCall": {
+    "fn": "tapeout(bytes nl, uint32 nIn, uint32 nOut)",
+    "args": [
+      "0x000000020000020000000300000300000004000004000000050000050000000a00000b0000000c00000d0000000600000600000007000007000000080000080000000900000900000010000012000000110000130000000e00000e0000000f00000f0000001400001400000015000015000000160000170000001a00001a000000180000190000001c00001c00000006000008000000070000090000001f00001f000000200000140000001e000021000000220000220000001b00001d0000001b000023",
+      8,
+      2
+    ]
+  },
+  "inputs": [
+    {
+      "bit": 0,
+      "key": "IMPERSONATION",
+      "label": "Fake or known-bad site",
+      "critical": true
+    },
+    {
+      "bit": 1,
+      "key": "SECRET_REQUEST",
+      "label": "Asks for secrets",
+      "critical": true
+    },
+    {
+      "bit": 2,
+      "key": "ASSET_DRAIN",
+      "label": "Hands over your funds",
+      "critical": true
+    },
+    {
+      "bit": 3,
+      "key": "MALWARE",
+      "label": "Could run hidden code",
+      "critical": true
+    },
+    {
+      "bit": 4,
+      "key": "UNKNOWN_PARTY",
+      "label": "Unknown spender or contract",
+      "critical": false
+    },
+    {
+      "bit": 5,
+      "key": "INSECURE",
+      "label": "Insecure connection",
+      "critical": false
+    },
+    {
+      "bit": 6,
+      "key": "PRESSURE",
+      "label": "Pressure or bait",
+      "critical": false
+    },
+    {
+      "bit": 7,
+      "key": "DISGUISE",
+      "label": "Disguised destination",
+      "critical": false
+    }
+  ],
+  "outputs": [
+    {
+      "bit": 0,
+      "key": "ALERT"
+    },
+    {
+      "bit": 1,
+      "key": "BLOCK"
+    }
+  ],
+  "outputCodes": {
+    "0x00": "safe",
+    "0x01": "warn",
+    "0x03": "block"
+  },
+  "gates": [
+    {
+      "out": 10,
+      "a": 2,
+      "b": 2,
+      "note": "!IMPERSONATION"
+    },
+    {
+      "out": 11,
+      "a": 3,
+      "b": 3,
+      "note": "!SECRET_REQUEST"
+    },
+    {
+      "out": 12,
+      "a": 4,
+      "b": 4,
+      "note": "!ASSET_DRAIN"
+    },
+    {
+      "out": 13,
+      "a": 5,
+      "b": 5,
+      "note": "!MALWARE"
+    },
+    {
+      "out": 14,
+      "a": 10,
+      "b": 11,
+      "note": "P = s0|s1"
+    },
+    {
+      "out": 15,
+      "a": 12,
+      "b": 13,
+      "note": "Q = s2|s3"
+    },
+    {
+      "out": 16,
+      "a": 6,
+      "b": 6,
+      "note": "!a"
+    },
+    {
+      "out": 17,
+      "a": 7,
+      "b": 7,
+      "note": "!b"
+    },
+    {
+      "out": 18,
+      "a": 8,
+      "b": 8,
+      "note": "!c"
+    },
+    {
+      "out": 19,
+      "a": 9,
+      "b": 9,
+      "note": "!d"
+    },
+    {
+      "out": 20,
+      "a": 16,
+      "b": 18,
+      "note": "R = a|c"
+    },
+    {
+      "out": 21,
+      "a": 17,
+      "b": 19,
+      "note": "S = b|d"
+    },
+    {
+      "out": 22,
+      "a": 14,
+      "b": 14,
+      "note": "!P"
+    },
+    {
+      "out": 23,
+      "a": 15,
+      "b": 15,
+      "note": "!Q"
+    },
+    {
+      "out": 24,
+      "a": 20,
+      "b": 20,
+      "note": "!R"
+    },
+    {
+      "out": 25,
+      "a": 21,
+      "b": 21,
+      "note": "!S"
+    },
+    {
+      "out": 26,
+      "a": 22,
+      "b": 23,
+      "note": "C = any critical"
+    },
+    {
+      "out": 27,
+      "a": 26,
+      "b": 26,
+      "note": "!C"
+    },
+    {
+      "out": 28,
+      "a": 24,
+      "b": 25,
+      "note": "A = any minor"
+    },
+    {
+      "out": 29,
+      "a": 28,
+      "b": 28,
+      "note": "!A"
+    },
+    {
+      "out": 30,
+      "a": 6,
+      "b": 8,
+      "note": "!(a·c)"
+    },
+    {
+      "out": 31,
+      "a": 7,
+      "b": 9,
+      "note": "!(b·d)"
+    },
+    {
+      "out": 32,
+      "a": 31,
+      "b": 31,
+      "note": "b·d"
+    },
+    {
+      "out": 33,
+      "a": 32,
+      "b": 20,
+      "note": "!(b·d·(a|c))"
+    },
+    {
+      "out": 34,
+      "a": 30,
+      "b": 33,
+      "note": "T = combo or 3+ minors"
+    },
+    {
+      "out": 35,
+      "a": 34,
+      "b": 34,
+      "note": "!T"
+    },
+    {
+      "out": 36,
+      "a": 27,
+      "b": 29,
+      "note": "ALERT = C|A  (out0)"
+    },
+    {
+      "out": 37,
+      "a": 27,
+      "b": 35,
+      "note": "BLOCK = C|T  (out1)"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import {
 } from '../engine'
 import { intelEnabled, lookupHash, lookupUrl } from '../lib/intel'
 import { addHistory, clearHistory, getHistory, getVoiceOn, setVoiceOn, type HistoryEntry } from '../lib/storage'
-import { speakResult, stopSpeaking, voiceSupported } from '../lib/voice'
+import { stopSpeaking, voiceSupported } from '../lib/voice'
 
 const TABS = [
   { id: 'link', label: 'Links', Icon: Globe },
@@ -19,9 +19,9 @@ const TABS = [
   { id: 'history', label: 'Activity', Icon: History },
 ] as const
 
+// The voice alert is spoken by <AlertCard> once the TapeOut policy verdict is in.
 function report(kind: ScanKind, input: string, r: ScanResult) {
   addHistory(kind, input, r)
-  speakResult(r)
 }
 
 export default function Scan() {

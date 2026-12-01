@@ -1,8 +1,9 @@
-import { ArrowRight, Check, Download, Globe, KeyRound, Lock, MessageSquareWarning, ShieldAlert, Volume2, Wallet, Wifi } from 'lucide-react'
+import { ArrowRight, Check, Download, Eye, Globe, KeyRound, Link2, Lock, MessageSquareWarning, ShieldAlert, ShieldCheck, Volume2, Wallet, Wifi } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { LogoMark } from '../components/Logo'
 import { addWaitlist } from '../lib/storage'
+import { onChainConfigured } from '../tapeout'
 
 const FEATURES = [
   { Icon: Globe, activity: 'Browsing websites', does: 'Identifies suspicious domains', eg: 'Spots fake look-alikes like paypa1.com or meta-mask.io before you log in.', to: '/scan/link' },
@@ -100,6 +101,49 @@ export default function Landing() {
               <p className="mt-2 text-fog">{d}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* ON-CHAIN */}
+      <section id="on-chain" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6" aria-labelledby="onchain-h">
+        <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/30 bg-teal/10 px-3 py-1 text-xs font-semibold text-teal">
+              <Link2 className="h-3.5 w-3.5" /> On-chain · TapeOut on X Layer
+            </p>
+            <h2 id="onchain-h" className="text-3xl font-extrabold tracking-tight sm:text-4xl">The rulebook is public. Anyone can check it.</h2>
+            <p className="mt-4 text-lg leading-relaxed text-fog">
+              Most security apps ask you to trust a secret black box. STANDBY’s final decision rules (when to say <span className="font-semibold text-safe">safe</span>, <span className="font-semibold text-warn">warn</span> or <span className="font-semibold text-danger">block</span>) are a tiny logic circuit stored on the X Layer blockchain with TapeOut.
+            </p>
+            <p className="mt-3 text-fog">
+              Nobody can quietly change those rules, not even us, and anyone can run them for free to see that STANDBY plays fair. You don’t need a wallet or any crypto knowledge to use STANDBY.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/tapeout" className="btn-primary">How STANDBY uses TapeOut <ArrowRight className="h-4 w-4" /></Link>
+              <span className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${onChainConfigured() ? 'border-teal/50 text-teal' : 'border-dashed border-fog/50 text-fog'}`}>
+                {onChainConfigured() ? 'Live: verdicts come from X Layer' : 'Preview: circuit simulated until it is taped out'}
+              </span>
+            </div>
+          </div>
+          <ol className="grid gap-3">
+            {[
+              [Eye, 'Your device spots the warning signs', 'Links, messages, files and wallet requests are checked on your phone or laptop. Your content never leaves it.'],
+              [ShieldAlert, 'It boils them down to 8 yes/no flags', 'For example “asks for a recovery phrase: yes” or “unlimited approval: no”. Nothing personal is in them.'],
+              [Link2, 'The public circuit gives the verdict', 'The flags go to STANDBY’s 28-gate TapeOut circuit on X Layer. Reading it is free: no wallet, no gas, no fee.'],
+              [ShieldCheck, 'You get a clear, checkable answer', 'The alert shows “Verified on TapeOut / X Layer” with a link anyone can inspect.'],
+            ].map(([Icon, t, d], i) => {
+              const I = Icon as typeof Eye
+              return (
+                <li key={i} className="card flex gap-4 p-5">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal/10 text-teal"><I className="h-5 w-5" /></div>
+                  <div>
+                    <p className="font-bold">{t as string}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-fog">{d as string}</p>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
         </div>
       </section>
 

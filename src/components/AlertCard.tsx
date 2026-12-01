@@ -1,6 +1,10 @@
 import { AlertTriangle, CheckCircle2, Info, OctagonAlert, Volume2 } from 'lucide-react'
+import { useEffect } from 'react'
 import type { ScanResult, Severity, Verdict } from '../engine'
+import { combinedVerdict } from '../tapeout'
+import { usePolicy } from '../lib/usePolicy'
 import { speakResult } from '../lib/voice'
+import { PolicyPanel } from './PolicyPanel'
 
 const VERDICT_STYLE: Record<Verdict, { label: string; ring: string; bg: string; text: string; bar: string; Icon: typeof CheckCircle2 }> = {
   safe: { label: 'Looks safe', ring: 'border-safe/50', bg: 'from-safe/15', text: 'text-safe', bar: 'bg-safe', Icon: CheckCircle2 },
@@ -21,22 +25,35 @@ export function VerdictPill({ verdict }: { verdict: Verdict }) {
   return <span className={`inline-flex items-center gap-1.5 rounded-full border ${s.ring} px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${s.text}`}><s.Icon className="h-3.5 w-3.5" />{s.label}</span>
 }
 
-export function AlertCard({ result, children }: { result: ScanResult; children?: React.ReactNode }) {
-  const s = VERDICT_STYLE[result.verdict]
+export function AlertCard({ result, children, speak = true }: { result: ScanResult; children?: React.ReactNode; speak?: boolean }) {
+  const policy = usePolicy(result)
+  const verdict = combinedVerdict(result.verdict, policy?.verdict)
+  const escalated = verdict !== result.verdict
+  const s = VERDICT_STYLE[verdict]
   const stripped = result.summary.replace(/^(Danger|Caution|Looks safe|Looks OK):\s*/i, '')
-  const headline = stripped.charAt(0).toUpperCase() + stripped.slice(1)
+  const topFlag = policy?.flags.reasons[0]?.flag.label
+  const headline = escalated
+    ? `STANDBY's policy circuit ${verdict === 'danger' ? 'blocks' : 'flags'} this: ${topFlag ? topFlag.toLowerCase() : 'risk signals combined'}.`
+    : stripped.charAt(0).toUpperCase() + stripped.slice(1)
+  const spoken = escalated ? { ...result, verdict, summary: `${verdict === 'danger' ? 'Danger' : 'Caution'}: ${headline}` } : result
+  useEffect(() => {
+    if (!speak || !policy) return
+    const t = setTimeout(() => speakResult(spoken, policy), 150)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [policy, speak])
   return (
-    <section role="alert" aria-live="assertive" className={`rise overflow-hidden rounded-2xl border-2 ${s.ring} bg-gradient-to-b ${s.bg} to-panel to-60%`} data-verdict={result.verdict}>
+    <section role="alert" aria-live="assertive" className={`rise overflow-hidden rounded-2xl border-2 ${s.ring} bg-gradient-to-b ${s.bg} to-panel to-60%`} data-verdict={verdict} data-policy={policy?.verdict ?? 'pending'} data-policy-source={policy?.source ?? 'pending'}>
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:p-6">
         <div className={`relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-ink/60 ${s.text}`}>
-          {result.verdict === 'danger' && <span className="pulse-ring absolute inset-0 rounded-2xl border-2 border-danger" />}
+          {verdict === 'danger' && <span className="pulse-ring absolute inset-0 rounded-2xl border-2 border-danger" />}
           <s.Icon className="h-9 w-9" strokeWidth={2.2} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <p className={`text-2xl font-extrabold tracking-tight sm:text-3xl ${s.text}`}>{s.label === 'Looks safe' ? 'Looks safe' : s.label}</p>
             <span className="rounded-full bg-ink/60 px-2.5 py-0.5 font-mono text-xs text-fog">risk {result.score}/100</span>
-            <button type="button" onClick={() => speakResult(result)} className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-fog hover:text-teal" aria-label="Read the verdict aloud">
+            <button type="button" onClick={() => speakResult(spoken, policy)} className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-fog hover:text-teal" aria-label="Read the verdict aloud">
               <Volume2 className="h-4 w-4" /> Replay voice
             </button>
           </div>
@@ -46,6 +63,8 @@ export function AlertCard({ result, children }: { result: ScanResult; children?:
           </div>
         </div>
       </div>
+
+      <PolicyPanel outcome={policy} />
 
       {result.findings.length > 0 && (
         <div className="border-t border-line/70 px-5 py-4 sm:px-6">
@@ -91,7 +110,7 @@ export function AlertCard({ result, children }: { result: ScanResult; children?:
       </div>
       {children}
       <p className="flex items-center gap-2 border-t border-line/70 px-5 py-3 text-xs text-fog/70 sm:px-6">
-        <Info className="h-3.5 w-3.5" /> Heuristic check on your device. A "safe" result lowers risk but is never a guarantee.
+        <Info className="h-3.5 w-3.5" /> Heuristic check on your device plus a public TapeOut policy circuit. A "safe" result lowers risk but is never a guarantee.
       </p>
     </section>
   )

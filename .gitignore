@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 
 standby-mvp.zip
+
+# local secrets (tape-out script)
+.env
+rehearsal-build

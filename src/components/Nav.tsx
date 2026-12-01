@@ -14,6 +14,7 @@ export function Nav() {
             <span className="hidden sm:inline">Home</span>
             <span className="sm:hidden">Home</span>
           </NavLink>
+          <NavLink to="/tapeout" className={({ isActive }) => `hidden rounded-lg px-3 py-2 text-sm font-medium sm:inline ${isActive ? 'text-teal' : 'text-fog hover:text-snow'}`}>On-chain</NavLink>
           <Link to="/?s=pricing" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-fog hover:text-snow sm:inline">Pricing</Link>
           <Link to="/?s=early-access" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-fog hover:text-snow md:inline">Early access</Link>
           <Link to="/scan/link" className="btn-primary ml-1 !py-2">Open scanner</Link>

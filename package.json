@@ -12,13 +12,19 @@
     "lint": "oxlint",
     "intel-proxy": "node server/intel-proxy.mjs",
     "screenshots": "node scripts/screenshots.mjs",
-    "zip": "node scripts/zip.mjs"
+    "zip": "node scripts/zip.mjs",
+    "circuit": "node scripts/build-circuit.ts",
+    "tapeout:rehearsal": "node scripts/tapeout-rehearsal.mjs --fresh --processor 0x526B96238cc418d909005e2E2D79e327da4BD0f7",
+    "tapeout:plan": "node scripts/tapeout.mjs",
+    "rehearsal-rpc": "node scripts/rehearsal-rpc.mjs",
+    "xlayer:processors": "node scripts/probe-xlayer.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.85.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "viem": "^2.58.8"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
