@@ -37,7 +37,7 @@ const RULES: Rule[] = [
   {
     id: 'otp-request', severity: 'high', title: 'Asks for a one-time code or PIN',
     detail: 'Codes sent to your phone are the key to your account. Sharing one lets someone log in as you or move your money.',
-    patterns: [/\b(otp|one[\s-]*time\s*(pass(word|code)?|code|pin))\b/i, /\b(verification|security|authentication|login|6[\s-]*digit|4[\s-]*digit)\s*code\b/i, /\b(send|share|give|tell|read|forward)\b[^.]{0,30}\b(code|pin|otp)\b/i, /\bcode\s+(we|that was|was)\s+(just\s+)?sent\b/i, /\b(atm|card)\s*pin\b/i],
+    patterns: [/\b(otp|one[\s-]*time\s*(pass(word|code)?|code|pin))\b/i, /\b(verification|security|authentication|login|6[\s-]*digit|4[\s-]*digit)\s*code\b/i, /\b(send|share|give|tell|read|forward)\b[^.]{0,30}\b(code|pin|otp)\b/i, /\bcode\s+(we|that was|was)\s+(just\s+)?sent\b/i, /\b(atm|card)\s*pin\b/i, /\b(code|otp|pin)\b[^.!?]{0,60}\b(by mistake|mistakenly|wrong number|in error)\b/i, /\b(by mistake|mistakenly|wrong number)\b[^.!?]{0,60}\b(code|otp|pin|send it|forward it)\b/i],
   },
   {
     id: 'credentials', severity: 'high', title: 'Asks for passwords or personal ID details',
@@ -81,13 +81,35 @@ const RULES: Rule[] = [
   },
 ]
 
+const NEGATED_SHARE = /\b(do\s+not|don'?t|dont|never|not\s+to)\s+(share|send|give|disclose|tell|forward|reveal)\b/i
+const ASKS_FOR_CODE = /\b(send|share|give|tell|read|forward|provide|reply\s+with|type|enter)\b[^.!?\n]{0,40}\b(code|pin|otp|it)\b/gi
+
+/**
+ * Banks and apps send "Your OTP is 123456. Do not share it with anyone." That is a code delivery, not a request.
+ * It only counts as a notice when it carries a "do not share" warning and never asks you to pass the code on
+ * (any un-negated "send/share/give … code" still counts as a request).
+ */
+export function isOtpNotice(body: string): boolean {
+  if (!NEGATED_SHARE.test(body)) return false
+  for (const m of body.matchAll(ASKS_FOR_CODE)) {
+    const before = body.slice(Math.max(0, (m.index ?? 0) - 12), m.index ?? 0)
+    if (!/\b(not|never|n'?t|dont)\s*(to\s*)?$/i.test(before)) return false
+  }
+  return true
+}
+
 export function scanMessage(text: string): ScanResult {
   const f: Finding[] = []
   const body = text.trim()
   if (!body) {
     return buildResult('message', [], { safeSummary: 'Paste a message to check.', advice: ['Copy the text of an SMS, DM or email and paste it here.'] })
   }
+  const otpNotice = isOtpNotice(body)
   for (const rule of RULES) {
+    if (rule.id === 'otp-request' && otpNotice) {
+      f.push({ id: 'otp-notice', severity: 'info', title: 'A normal one-time-code notification', detail: "It tells you a code and warns you not to share it, which is what real banks and apps do. Never read that code out to anyone who calls or messages you." })
+      continue
+    }
     const hits: string[] = []
     for (const re of rule.patterns) {
       const m = body.match(re)

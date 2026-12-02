@@ -27,7 +27,8 @@ export default function Landing() {
     const s = new URLSearchParams(loc.search).get('s')
     if (s) document.getElementById(s)?.scrollIntoView({ behavior: 'smooth' })
     else window.scrollTo(0, 0)
-  }, [loc.search])
+    // loc.key changes on every navigation, so clicking "Pricing" again still scrolls back to it.
+  }, [loc.search, loc.key])
 
   return (
     <main>
@@ -258,7 +259,7 @@ function SurveyForm() {
   const toggle = (t: string) => setThreats((p) => (p.includes(t) ? p.filter((x) => x !== t) : [...p, t]))
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError('Please enter a valid email.')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Please enter a valid email.')
     if (!group) return setError('Please pick the group that fits you best.')
     addWaitlist({ email: email.trim(), group, threats, threatsOther: threatsOther.trim(), currentProtection: currentProtection.trim(), wish: wish.trim() })
     setDone(true)
@@ -308,7 +309,7 @@ function SurveyForm() {
       </div>
       {error && <p className="text-sm font-medium text-danger" role="alert">{error}</p>}
       <button className="btn-primary w-full !py-3 text-base" type="submit">Join early access</button>
-      <p className="text-center text-xs text-fog/70">Saved on this device for the MVP. See README for connecting a real backend.</p>
+      <p className="text-center text-xs text-fog">Saved on this device for the MVP. See README for connecting a real backend.</p>
     </form>
   )
 }

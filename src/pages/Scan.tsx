@@ -3,12 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, useParams } from 'react-router-dom'
 import { AlertCard, VerdictPill } from '../components/AlertCard'
 import {
-  analyzeFile, checkLink, checkNetwork, checkWallet, mergeFindings, messageLinkResults, scanMessage, sha256Hex, WIFI_QUESTIONS,
+  analyzeFile, buildResult, checkLink, checkNetwork, checkWallet, mergeFindings, messageLinkResults, scanMessage, sha256Hex, WIFI_QUESTIONS,
   type NetworkSnapshot, type ScanKind, type ScanResult, type WifiAnswers,
 } from '../engine'
 import { intelEnabled, lookupHash, lookupUrl } from '../lib/intel'
-import { addHistory, clearHistory, getHistory, getVoiceOn, setVoiceOn, type HistoryEntry } from '../lib/storage'
+import { addHistory, clearHistory, finalForHistory, getHistory, getVoiceOn, setVoiceOn, type HistoryEntry } from '../lib/storage'
 import { stopSpeaking, voiceSupported } from '../lib/voice'
+import { warmUpPolicy } from '../tapeout'
 
 const TABS = [
   { id: 'link', label: 'Links', Icon: Globe },
@@ -20,14 +21,19 @@ const TABS = [
 ] as const
 
 // The voice alert is spoken by <AlertCard> once the TapeOut policy verdict is in.
+// History stores the FINAL verdict the user saw: the stricter of the on-device score and the policy circuit
+// (the circuit's on-chain answer is only accepted when it equals these same published gates).
 function report(kind: ScanKind, input: string, r: ScanResult) {
-  addHistory(kind, input, r)
+  addHistory(kind, input, ...finalForHistory(r))
 }
 
 export default function Scan() {
   const { tab = 'link' } = useParams()
   const [voice, setVoice] = useState(getVoiceOn())
-  useEffect(() => () => stopSpeaking(), [])
+  useEffect(() => {
+    warmUpPolicy()
+    return () => stopSpeaking()
+  }, [])
   const current = TABS.find((t) => t.id === tab) ?? TABS[0]
 
   return (
@@ -87,7 +93,7 @@ function Panel({ title, hint, children }: { title: string; hint: string; childre
 function Examples({ items, onPick }: { items: [string, string][]; onPick: (v: string) => void }) {
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-      <span className="text-fog/70">Try:</span>
+      <span className="text-fog">Try:</span>
       {items.map(([label, v]) => (
         <button type="button" key={label} onClick={() => onPick(v)} className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal/50 hover:text-teal">{label}</button>
       ))}
@@ -206,22 +212,31 @@ function FileTab() {
   const [drag, setDrag] = useState(false)
   const [hash, setHash] = useState('')
   const input = useRef<HTMLInputElement>(null)
+  const seq = useRef(0)
 
   const handle = useCallback(async (file: File) => {
+    // Only the most recent file may update the screen: a slow, big file must not overwrite a newer result.
+    const mine = ++seq.current
     setBusy(true)
     try {
       const buf = new Uint8Array(await file.slice(0, MAX_READ).arrayBuffer())
       const sha = file.size <= MAX_READ ? await sha256Hex(buf) : ''
+      if (mine !== seq.current) return
       setHash(sha)
       let r = analyzeFile({ name: file.name, size: file.size, bytes: buf, sha256: sha || 'File too large to hash in browser (>64 MB)' })
       setResult(r)
       if (intelEnabled && sha) {
         r = mergeFindings(r, await lookupHash(sha))
+        if (mine !== seq.current) return
         setResult(r)
       }
       report('file', file.name, r)
+    } catch (e) {
+      if (mine !== seq.current) return
+      setHash('')
+      setResult(buildResult('file', [{ id: 'read-error', severity: 'medium', title: "We couldn't read this file", detail: `Your browser could not open it (${String((e as Error)?.name ?? 'read error')}). It may have been moved, still downloading, or blocked. Treat it with care.` }], { advice: ['Make sure the file has finished downloading, then try again.', "Don't open files you can't verify."] }))
     } finally {
-      setBusy(false)
+      if (mine === seq.current) setBusy(false)
     }
   }, [])
 
@@ -240,18 +255,19 @@ function FileTab() {
             onDragLeave={() => setDrag(false)}
             onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) handle(f) }}
             onClick={() => input.current?.click()}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') input.current?.click() }}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.current?.click() } }}
             role="button"
+            aria-busy={busy}
             tabIndex={0}
             className={`grid cursor-pointer place-items-center rounded-2xl border-2 border-dashed p-10 text-center transition ${drag ? 'border-teal bg-teal/10' : 'border-line hover:border-teal/50'}`}
           >
             <UploadCloud className="h-10 w-10 text-teal" />
             <p className="mt-3 font-semibold">{busy ? 'Checking…' : 'Drop a file here or click to choose'}</p>
             <p className="mt-1 text-xs text-fog">Stays on your device · SHA-256 computed locally</p>
-            <input ref={input} type="file" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) handle(f); e.target.value = '' }} />
           </div>
+          <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-label="Choose a file to check" onChange={(e) => { const f = e.target.files?.[0]; if (f) handle(f); e.target.value = '' }} />
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-fog/70">Try a sample:</span>
+            <span className="text-fog">Try a sample:</span>
             <button type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal/50 hover:text-teal" onClick={() => demo('Invoice_Nov2026.pdf.exe', [0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0])}>Invoice.pdf.exe</button>
             <button type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal/50 hover:text-teal" onClick={() => demo('bank-statement.pdf', [0x4d, 0x5a, 0x90, 0, 3, 0])}>Fake PDF</button>
             <button type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal/50 hover:text-teal" onClick={() => demo('salary_review.docm', 'PK\u0003\u0004')}>Macro doc</button>
@@ -412,7 +428,7 @@ function HistoryTab() {
           </ul>
         )}
       </div>
-      <p className="text-xs text-fog/70">Recovery phrases and private keys are automatically hidden before anything is saved.</p>
+      <p className="text-xs text-fog">Recovery phrases and private keys are automatically hidden before anything is saved.</p>
     </div>
   )
 }

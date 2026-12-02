@@ -56,10 +56,10 @@ export function PolicyPanel({ outcome }: { outcome: PolicyOutcome | null }) {
             <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">
               {outcome.explorerUrl && <a className="inline-flex items-center gap-1 text-teal hover:underline" href={outcome.explorerUrl} target="_blank" rel="noreferrer">Processor on OKLink <ExternalLink className="h-3 w-3" /></a>}
               {outcome.txUrl && <a className="inline-flex items-center gap-1 text-teal hover:underline" href={outcome.txUrl} target="_blank" rel="noreferrer">Tape-out transaction <ExternalLink className="h-3 w-3" /></a>}
-              <span className="text-fog/70">Only these 8 yes/no flags were sent. Your link, message or file never left your device.</span>
+              <span className="text-fog">Only these 8 yes/no flags were sent. Your link, message or file never left your device.</span>
             </p>
           ) : (
-            <p className="mt-1 text-xs text-fog/70">{outcome.note} Only 8 yes/no flags are ever sent, never your content.</p>
+            <p className="mt-1 text-xs text-fog">{outcome.note} Only 8 yes/no flags are ever sent, never your content.</p>
           )}
         </>
       )}

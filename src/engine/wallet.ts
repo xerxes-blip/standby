@@ -49,14 +49,20 @@ export interface DecodedCall {
   selector: string
   name: string
   args: (string | bigint | boolean)[]
+  /** Lower-case hex without 0x (used to look inside multicall bundles). */
+  raw?: string
+  /** True when the data is shorter than the function needs, or not whole 32-byte words. */
+  malformed?: boolean
 }
 
-export function decodeCalldata(hex: string): DecodedCall | null {
+export function decodeCalldata(hex: unknown): DecodedCall | null {
+  if (typeof hex !== 'string') return null
   const clean = hex.trim().toLowerCase().replace(/^0x/, '')
   if (!/^[0-9a-f]*$/.test(clean) || clean.length < 8) return null
   const selector = '0x' + clean.slice(0, 8)
   const info = SELECTORS[selector]
-  if (!info) return { selector, name: 'unknown', args: [] }
+  const misaligned = (clean.length - 8) % 64 !== 0
+  if (!info) return { selector, name: 'unknown', args: [], raw: clean, malformed: misaligned }
   const body = clean.slice(8)
   const args: (string | bigint | boolean)[] = []
   info.params.forEach((t, i) => {
@@ -67,7 +73,37 @@ export function decodeCalldata(hex: string): DecodedCall | null {
     else if (t === 'bytes32') args.push('0x' + word)
     else args.push(BigInt('0x' + word))
   })
-  return { selector, name: info.name, args }
+  return { selector, name: info.name, args, raw: clean, malformed: misaligned || args.length < info.params.length }
+}
+
+const MULTICALL_ARRAY_ARG: Record<string, number> = { '0xac9650d8': 0, '0x5ae401dc': 1 }
+
+/** Inner calls of multicall(bytes[]) / multicall(uint256,bytes[]), so approvals can't hide inside a bundle. */
+export function decodeMulticallInner(clean: string): string[] {
+  const argIdx = MULTICALL_ARRAY_ARG['0x' + clean.slice(0, 8)]
+  if (argIdx === undefined) return []
+  const body = clean.slice(8)
+  const bytes = body.length / 2
+  const word = (byteOff: number): number | null => {
+    const w = body.slice(byteOff * 2, byteOff * 2 + 64)
+    if (w.length !== 64) return null
+    const v = BigInt('0x' + w)
+    return v > BigInt(bytes) ? null : Number(v)
+  }
+  const base = word(argIdx * 32)
+  if (base === null) return []
+  const n = word(base)
+  if (n === null || n > 64) return []
+  const out: string[] = []
+  for (let i = 0; i < n; i++) {
+    const rel = word(base + 32 + 32 * i)
+    if (rel === null) break
+    const start = base + 32 + rel
+    const len = word(start)
+    if (len === null) break
+    out.push(body.slice((start + 32) * 2, (start + 32 + len) * 2))
+  }
+  return out
 }
 
 export function formatAmount(v: bigint): string {
@@ -77,7 +113,8 @@ export function formatAmount(v: bigint): string {
   return s.length > 24 ? s.slice(0, 6) + '…e' + (s.length - 1) : s.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 }
 
-function spenderFinding(addr: string, f: Finding[], what = 'spend your tokens') {
+function spenderFinding(addr: string | undefined, f: Finding[], what = 'spend your tokens') {
+  if (typeof addr !== 'string' || !addr) return
   const known = KNOWN_SPENDERS[addr.toLowerCase()]
   if (known) {
     f.push({ id: 'spender-known', severity: 'info', title: `Spender is ${known}`, detail: 'A well-known contract. Still only approve what you need.' })
@@ -86,20 +123,24 @@ function spenderFinding(addr: string, f: Finding[], what = 'spend your tokens') 
   }
 }
 
-export function short(a: string) {
+export function short(a?: string) {
+  if (typeof a !== 'string' || !a) return '?'
   return a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a
 }
 
-function analyzeDecoded(call: DecodedCall, f: Finding[], details: Record<string, string>, userAddress?: string) {
+const MALFORMED: Finding = { id: 'malformed-data', severity: 'medium', title: 'The transaction data is incomplete or malformed', detail: "Part of the data is missing or cut off, so we can't fully read it. Don't sign until your wallet shows exactly what it does." }
+
+function analyzeDecoded(call: DecodedCall, f: Finding[], details: Record<string, string>, userAddress?: string, depth = 0) {
   details['Action'] = call.name
   details['Function id'] = call.selector
+  if (call.malformed) f.push(MALFORMED)
   const [a0, a1, a2] = call.args
   switch (call.name) {
     case 'approve':
     case 'increaseAllowance': {
       const spender = a0 as string
       const amount = a1 as bigint
-      details['Spender'] = spender
+      details['Spender'] = spender ?? '?'
       details['Amount'] = amount !== undefined ? formatAmount(amount) : '?'
       if (amount !== undefined && amount >= UNLIMITED_THRESHOLD) {
         f.push({ id: 'unlimited-approval', severity: 'high', title: 'Gives UNLIMITED access to this token', detail: 'If you sign, this address can take all of this token from your wallet, now or any time later, without asking again.' })
@@ -114,7 +155,7 @@ function analyzeDecoded(call: DecodedCall, f: Finding[], details: Record<string,
     }
     case 'setApprovalForAll': {
       const operator = a0 as string
-      details['Operator'] = operator
+      details['Operator'] = operator ?? '?'
       details['Approved'] = String(a1)
       if (a1 === true) {
         f.push({ id: 'approval-for-all', severity: 'high', title: 'Hands over ALL your NFTs in this collection', detail: 'This lets the operator move every NFT you own from this collection. Drainers love this request.' })
@@ -126,8 +167,8 @@ function analyzeDecoded(call: DecodedCall, f: Finding[], details: Record<string,
     }
     case 'transferFrom':
     case 'safeTransferFrom': {
-      details['From'] = a0 as string
-      details['To'] = a1 as string
+      details['From'] = (a0 as string) ?? '?'
+      details['To'] = (a1 as string) ?? '?'
       details['Amount / token id'] = a2 !== undefined ? formatAmount(a2 as bigint) : '?'
       const mine = userAddress && (a0 as string)?.toLowerCase() === userAddress.toLowerCase()
       f.push({
@@ -139,22 +180,22 @@ function analyzeDecoded(call: DecodedCall, f: Finding[], details: Record<string,
       break
     }
     case 'transfer': {
-      details['To'] = a0 as string
+      details['To'] = (a0 as string) ?? '?'
       details['Amount'] = a1 !== undefined ? formatAmount(a1 as bigint) : '?'
       f.push({ id: 'transfer', severity: 'low', title: 'Sends tokens from your wallet', detail: `To ${short(a0 as string)}. Double-check the address: copy-paste malware can swap it.` })
       break
     }
     case 'permit': {
-      details['Owner'] = a0 as string
-      details['Spender'] = a1 as string
+      details['Owner'] = (a0 as string) ?? '?'
+      details['Spender'] = (a1 as string) ?? '?'
       details['Amount'] = a2 !== undefined ? formatAmount(a2 as bigint) : '?'
-      f.push({ id: 'permit', severity: (a2 as bigint) >= UNLIMITED_THRESHOLD ? 'high' : 'medium', title: 'Permit signature: grants spending without a normal approval', detail: 'Signing a permit gives the spender access to your tokens. It looks like "just a signature" but works like an approval.' })
+      f.push({ id: 'permit', severity: a2 !== undefined && (a2 as bigint) >= UNLIMITED_THRESHOLD ? 'high' : 'medium', title: 'Permit signature: grants spending without a normal approval', detail: 'Signing a permit gives the spender access to your tokens. It looks like "just a signature" but works like an approval.' })
       spenderFinding(a1 as string, f)
       break
     }
     case 'permit2.approve': {
-      details['Token'] = a0 as string
-      details['Spender'] = a1 as string
+      details['Token'] = (a0 as string) ?? '?'
+      details['Spender'] = (a1 as string) ?? '?'
       f.push({ id: 'permit', severity: 'medium', title: 'Permit2 approval', detail: 'Grants a spender access to a token through Uniswap Permit2.' })
       spenderFinding(a1 as string, f)
       break
@@ -162,8 +203,22 @@ function analyzeDecoded(call: DecodedCall, f: Finding[], details: Record<string,
     case 'unknown':
       f.push({ id: 'unknown-call', severity: 'low', title: "We can't decode this action", detail: 'It is not a common token action. Check the site carefully and use a wallet that simulates transactions.' })
       break
-    default:
+    default: {
       f.push({ id: 'complex-call', severity: 'low', title: `Bundled action: ${call.name}`, detail: 'This bundles several steps together, so we can only partly read it. Rely on your wallet\'s preview too.' })
+      // Look inside multicall bundles: a hidden unlimited approval is still an unlimited approval.
+      if (call.raw && depth < 3) {
+        const steps: string[] = []
+        for (const inner of decodeMulticallInner(call.raw).slice(0, 20)) {
+          const c = decodeCalldata(inner)
+          if (!c) continue
+          const sub: Record<string, string> = {}
+          analyzeDecoded(c, f, sub, userAddress, depth + 1)
+          steps.push(c.name + (sub['Amount'] ? ` (${sub['Amount']})` : ''))
+          for (const k of ['Spender', 'Operator', 'To']) if (sub[k] && !details[k]) details[k] = sub[k]
+        }
+        if (steps.length) details['Bundled steps'] = steps.join('\n')
+      }
+    }
   }
 }
 
@@ -179,16 +234,20 @@ function analyzeTypedData(td: TypedData, f: Finding[], details: Record<string, s
   if (td.domain?.name) details['Asks on behalf of'] = td.domain.name
   const msg = td.message ?? {}
   if (/permit/i.test(pt)) {
-    const details2 = (msg.details ?? msg) as Record<string, unknown>
-    const spender = String(msg.spender ?? '')
-    const amtRaw = details2.amount ?? details2.value ?? msg.value
+    // PermitSingle has one `details` object, PermitBatch an array of them: judge by the largest amount.
+    const detailList = (Array.isArray(msg.details) ? msg.details : [msg.details ?? msg]) as Record<string, unknown>[]
+    const spender = typeof msg.spender === 'string' ? msg.spender : ''
     let amt: bigint | undefined
-    try {
-      amt = amtRaw !== undefined ? BigInt(String(amtRaw)) : undefined
-    } catch {
-      amt = undefined
+    for (const d of detailList) {
+      const amtRaw = (d && typeof d === 'object' ? d.amount ?? d.value : undefined) ?? msg.value
+      try {
+        const v = amtRaw !== undefined && amtRaw !== null ? BigInt(String(amtRaw)) : undefined
+        if (v !== undefined && (amt === undefined || v > amt)) amt = v
+      } catch {
+        /* not a number */
+      }
     }
-    if (spender) details['Spender'] = spender
+    if (spender) details['Spender'] = spender ?? '?'
     if (amt !== undefined) details['Amount'] = formatAmount(amt)
     const unlimited = amt !== undefined && amt >= (1n << 150n)
     f.push({
@@ -230,13 +289,18 @@ export function checkWallet({ request, dappUrl, userAddress }: WalletInput): Sca
       if (tx && (tx.primaryType || tx.types)) {
         analyzeTypedData(tx, f, details)
         handled = true
-      } else if (tx && (tx.data || tx.input)) {
-        if (tx.to) details['Contract'] = tx.to
-        const call = decodeCalldata(tx.data ?? tx.input)
-        if (call) analyzeDecoded(call, f, details, userAddress)
-        handled = true
+      } else if (tx && typeof tx === 'object' && (typeof tx.data === 'string' || typeof tx.input === 'string')) {
+        if (typeof tx.to === 'string') details['Contract'] = tx.to
+        const call = decodeCalldata(typeof tx.data === 'string' ? tx.data : tx.input)
+        if (call) {
+          analyzeDecoded(call, f, details, userAddress)
+          handled = true
+        } else if (/^(0x)?$/i.test(String(tx.data ?? tx.input).trim())) {
+          details['Action'] = 'plain transfer (no contract call)'
+          handled = true
+        }
       }
-      if (tx?.value && tx.value !== '0x0' && tx.value !== '0') {
+      if (tx && typeof tx === 'object' && (typeof tx.value === 'string' || typeof tx.value === 'number') && tx.value !== '0x0' && tx.value !== '0') {
         try {
           const wei = BigInt(tx.value)
           details['Native value (wei)'] = wei.toString()
@@ -251,8 +315,9 @@ export function checkWallet({ request, dappUrl, userAddress }: WalletInput): Sca
     }
   }
   if (!handled) {
-    const hexMatch = text.match(/0x[0-9a-fA-F]{8,}/)
-    if (hexMatch && (hexMatch[0].length - 10) % 64 === 0 && hexMatch[0].length > 66) {
+    // Case-insensitive (0X…/uppercase hex is still calldata). Skip exact address (42) and hash/key (66) lengths.
+    const hexMatch = text.match(/0x[0-9a-f]{8,}/i)
+    if (hexMatch && hexMatch[0].length !== 42 && hexMatch[0].length !== 66) {
       const call = decodeCalldata(hexMatch[0])
       if (call) {
         analyzeDecoded(call, f, details, userAddress)
@@ -270,7 +335,7 @@ export function checkWallet({ request, dappUrl, userAddress }: WalletInput): Sca
     if (/seed|recovery phrase|private key|secret phrase|import (your )?wallet/.test(t)) f.push({ id: 'seed-request', severity: 'critical', title: 'Asks for your recovery phrase or key', detail: 'No legitimate app ever needs these. It is a scam.' })
     if (/\b(validate|rectify|sync|migrate)\b/.test(t)) f.push({ id: 'fake-fix', severity: 'high', title: '"Validate / sync / rectify your wallet" request', detail: 'There is no such thing as validating or syncing a wallet. These sites steal funds.' })
     if (/eth_sign\b|blind sign|hex message/.test(t)) f.push({ id: 'blind-sign', severity: 'high', title: 'Blind-signing request', detail: 'eth_sign / blind signatures can authorise anything. Reject unless you are an expert.' })
-    if (!f.length) f.push({ id: 'no-decode', severity: 'info', title: 'Nothing recognisable to decode', detail: 'Paste the raw transaction data (starts with 0x…) or the JSON your wallet shows, or describe what the site is asking.' })
+    if (!f.length && !secrets.looksLikePrivateKey) f.push({ id: 'no-decode', severity: 'medium', title: "We couldn't read this request", detail: "We can't vouch for something we can't decode. Paste the raw transaction data (starts with 0x…) or the JSON your wallet shows, or describe what the site is asking." })
   }
   if (secrets.looksLikePrivateKey && !handled) {
     f.push({ id: 'key-pasted', severity: 'high', title: 'This looks like a private key', detail: "Don't share or paste private keys anywhere. (A transaction hash looks similar and is fine to share.)" })

@@ -30,12 +30,12 @@ export function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-center gap-3">
           <Logo />
-          <span className="text-fog/70">MVP preview</span>
+          <span className="text-fog">MVP preview</span>
         </div>
         <p className="max-w-md text-fog/80">
           STANDBY reduces risk; it can't promise complete protection. All checks run on your device. Nothing you paste or drop here is uploaded.
         </p>
-        <Link to="/admin" className="text-fog/60 hover:text-teal">Research admin</Link>
+        <Link to="/admin" className="text-fog hover:text-teal">Research admin</Link>
       </div>
     </footer>
   )

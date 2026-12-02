@@ -8,9 +8,18 @@ import Tapeout from './pages/Tapeout'
 export default function App() {
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-teal focus:px-3 focus:py-2 focus:text-ink">Skip to content</a>
+      <a
+        href="#main"
+        onClick={(e) => {
+          // HashRouter owns the URL hash, so "#main" would be treated as a route. Move focus instead.
+          e.preventDefault()
+          const main = document.getElementById('main')
+          main?.focus()
+          main?.scrollIntoView()
+        }}
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-teal focus:px-3 focus:py-2 focus:text-ink">Skip to content</a>
       <Nav />
-      <div id="main" className="flex-1">
+      <div id="main" tabIndex={-1} className="flex-1 outline-none">
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/scan" element={<Navigate to="/scan/link" replace />} />

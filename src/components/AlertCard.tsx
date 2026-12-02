@@ -53,7 +53,7 @@ export function AlertCard({ result, children, speak = true }: { result: ScanResu
           <div className="flex flex-wrap items-center gap-3">
             <p className={`text-2xl font-extrabold tracking-tight sm:text-3xl ${s.text}`}>{s.label === 'Looks safe' ? 'Looks safe' : s.label}</p>
             <span className="rounded-full bg-ink/60 px-2.5 py-0.5 font-mono text-xs text-fog">risk {result.score}/100</span>
-            <button type="button" onClick={() => speakResult(spoken, policy)} className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-fog hover:text-teal" aria-label="Read the verdict aloud">
+            <button type="button" onClick={() => speakResult(spoken, policy)} className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-fog hover:text-teal" title="Read the verdict aloud">
               <Volume2 className="h-4 w-4" /> Replay voice
             </button>
           </div>
@@ -75,7 +75,7 @@ export function AlertCard({ result, children, speak = true }: { result: ScanResu
                 <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${SEV[f.severity].dot}`} title={SEV[f.severity].label} />
                 <div>
                   <p className="font-semibold text-snow">
-                    {f.title} <span className="ml-1 text-[10px] font-bold uppercase tracking-wider text-fog/70">{SEV[f.severity].label}</span>
+                    {f.title} <span className="ml-1 text-[10px] font-bold uppercase tracking-wider text-fog">{SEV[f.severity].label}</span>
                   </p>
                   <p className="text-sm leading-relaxed text-fog">{f.detail}</p>
                 </div>
@@ -109,7 +109,7 @@ export function AlertCard({ result, children, speak = true }: { result: ScanResu
         )}
       </div>
       {children}
-      <p className="flex items-center gap-2 border-t border-line/70 px-5 py-3 text-xs text-fog/70 sm:px-6">
+      <p className="flex items-center gap-2 border-t border-line/70 px-5 py-3 text-xs text-fog sm:px-6">
         <Info className="h-3.5 w-3.5" /> Heuristic check on your device plus a public TapeOut policy circuit. A "safe" result lowers risk but is never a guarantee.
       </p>
     </section>

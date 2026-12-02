@@ -79,7 +79,7 @@ export default function Tapeout() {
               <input type="checkbox" className="mt-1 accent-teal" checked={!!bits[f.index]} onChange={() => toggle(f.index)} />
               <span>
                 <span className="font-semibold">{f.label}</span>
-                <span className={`ml-2 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${f.critical ? 'bg-danger/15 text-danger' : 'bg-warn/15 text-warn'}`}>{f.critical ? 'critical' : 'minor'}</span>
+                <span className={`ml-2 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${f.critical ? 'bg-danger/15 text-red-300' : 'bg-warn/15 text-amber-200'}`}>{f.critical ? 'critical' : 'minor'}</span>
                 <span className="block text-xs text-fog">bit {f.index} · {f.plain}</span>
               </span>
             </label>
@@ -124,15 +124,15 @@ export default function Tapeout() {
         <summary className="cursor-pointer font-bold"><Cpu className="mr-2 inline h-4 w-4 text-teal" />All {circuit.gateCount} gates</summary>
         <ol className="mt-3 grid gap-x-6 gap-y-1 font-mono text-xs text-fog sm:grid-cols-2">
           {circuit.gates.map((g) => (
-            <li key={g.out}><span className="text-snow">s{g.out}</span> = NAND(s{g.a}, s{g.b}) <span className="text-fog/60">// {g.name}</span></li>
+            <li key={g.out}><span className="text-snow">s{g.out}</span> = NAND(s{g.a}, s{g.b}) <span className="text-fog">// {g.name}</span></li>
           ))}
         </ol>
         <p className="mt-3 text-xs text-fog">Signals: s0 = 0, s1 = 1, s2–s9 = flag bits 0–7. The last two signals are the outputs.</p>
-        <p className="mt-2 break-all font-mono text-[10px] text-fog/70">{hex}</p>
+        <p className="mt-2 break-all font-mono text-[10px] text-fog">{hex}</p>
       </details>
 
       <p className="mt-10 text-sm text-fog">
-        TapeOut is an open protocol where logic circuits built from NAND gates are stored on-chain as NFTs and can be evaluated by anyone. <a className="text-teal hover:underline" href="https://www.tapeout.net/" target="_blank" rel="noreferrer">tapeout.net</a> · <a className="text-teal hover:underline" href="https://github.com/TapeOutProtocol/TapeKit" target="_blank" rel="noreferrer">TapeKit</a> · <Link className="text-teal hover:underline" to="/scan/wallet">Try a wallet check</Link>
+        TapeOut is an open protocol where logic circuits built from NAND gates are stored on-chain as NFTs and can be evaluated by anyone. <a className="text-teal underline underline-offset-2" href="https://www.tapeout.net/" target="_blank" rel="noreferrer">tapeout.net</a> · <a className="text-teal underline underline-offset-2" href="https://github.com/TapeOutProtocol/TapeKit" target="_blank" rel="noreferrer">TapeKit</a> · <Link className="text-teal underline underline-offset-2" to="/scan/wallet">Try a wallet check</Link>
       </p>
     </main>
   )

@@ -11,12 +11,16 @@ export default function Admin() {
   const topThreats = Object.entries(threatCounts).sort((a, b) => b[1] - a[1]).slice(0, 6)
 
   const exportCsv = () => {
-    const blob = new Blob([waitlistCsv(rows)], { type: 'text/csv;charset=utf-8' })
+    // BOM so Excel opens UTF-8 (names, emoji) correctly.
+    const blob = new Blob(['\uFEFF' + waitlistCsv(rows)], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `standby-research-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(a)
     a.click()
-    URL.revokeObjectURL(a.href)
+    a.remove()
+    // Revoking synchronously can cancel the download in Safari/Firefox.
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000)
   }
 
   return (
@@ -74,7 +78,7 @@ export default function Admin() {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 text-xs text-fog/70">MVP note: responses live in this browser’s localStorage only. To collect from real visitors, connect a backend or form service (see README).</p>
+      <p className="mt-4 text-xs text-fog">MVP note: responses live in this browser’s localStorage only. To collect from real visitors, connect a backend or form service (see README).</p>
     </main>
   )
 }

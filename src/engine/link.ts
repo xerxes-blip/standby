@@ -30,8 +30,17 @@ export function splitHost(hostname: string): ParsedHost {
   return { hostname: host, displayHost: decodeHostname(host), registrable, label, suffix, tld, subdomains, isIp }
 }
 
+/**
+ * Clean a pasted link the way browsers do (WHATWG URL): drop every tab/CR/LF anywhere and strip leading/trailing
+ * control characters and spaces. Without this, "java\nscript:alert(1)" would look harmless to us but still run.
+ */
+export function cleanUrlInput(raw: string): string {
+  // eslint-disable-next-line no-control-regex
+  return raw.replace(/[\t\n\r]/g, '').replace(/^[\u0000-\u0020\u00a0\u200b\ufeff]+|[\u0000-\u0020\u00a0\u200b\ufeff]+$/g, '')
+}
+
 export function normalizeUrlInput(raw: string): { url: URL | null; assumedScheme: boolean; error?: string } {
-  const input = raw.trim()
+  const input = cleanUrlInput(raw)
   if (!input) return { url: null, assumedScheme: false, error: 'Paste a link to check.' }
   const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(input) && !/^[^/:]+:\d+/.test(input)
   try {
@@ -82,7 +91,9 @@ export function findImpersonation(p: ParsedHost): { brand: Brand; how: string; s
     }
     // 4. Brand name stuffed into another domain: metamask-wallet.io, paypal.com.secure-login.ru
     const kw = brand.keyword
-    if (kw && kw.length >= 4 && fullHostSkeleton.includes(kw)) {
+    // Short names (okx) only count as a separate word (okx-wallet.com, okx.claim-now.io), never inside words (tokxy).
+    const kwHit = kw && (kw.length >= 4 ? fullHostSkeleton.includes(kw) : new RegExp(`(^|[.-])${kw}([.-]|$)`).test(hyphenated))
+    if (kw && kwHit) {
       // As a separate word (metamask-wallet, paypal.com.evil) it's a strong signal; merged into another word less so.
       const separate = new RegExp(`(^|[.-])${kw}([.-]|$)`).test(hyphenated)
       return {
@@ -101,6 +112,13 @@ export function findImpersonation(p: ParsedHost): { brand: Brand; how: string; s
   return null
 }
 
+const LATIN = /[a-z\u00c0-\u024f]/i
+const OTHER_LOOKALIKE_SCRIPTS = /[\u0370-\u03ff\u0400-\u052f\u0530-\u058f\u13a0-\u13ff\u1d00-\u1d7f\u2100-\u214f\uff00-\uffef]|[\ud835]/
+/** True when one DNS label mixes Latin letters with Greek, Cyrillic, Armenian, Cherokee or other look-alike letters. */
+export function mixedScript(label: string): boolean {
+  return LATIN.test(label) && OTHER_LOOKALIKE_SCRIPTS.test(label)
+}
+
 const DRAINER_WORDS = [
   'claim', 'airdrop', 'connect-wallet', 'connectwallet', 'wallet-connect', 'walletconnect', 'seed', 'mnemonic',
   'recovery-phrase', 'restore', 'rectify', 'sync-wallet', 'validate', 'unlock', 'free-mint', 'freemint',
@@ -109,13 +127,15 @@ const DRAINER_WORDS = [
 const PHISH_WORDS = ['verify', 'login', 'signin', 'sign-in', 'secure', 'account-update', 'update-account', 'suspended', 'unlock', 'billing', 'confirm']
 const RISKY_DOWNLOAD = /\.(exe|scr|apk|msi|bat|cmd|js|vbs|jar|ps1|hta|dmg|pkg|iso|lnk)(\?|#|$)/i
 
-export function checkLink(raw: string): ScanResult {
+export function checkLink(input: string): ScanResult {
+  const raw = cleanUrlInput(input)
   const { url, assumedScheme, error } = normalizeUrlInput(raw)
-  if (!url) {
-    return buildResult('link', [{ id: 'invalid', severity: 'info', title: 'Not a valid link', detail: error ?? 'Could not read this link.' }], {
-      safeSummary: "We couldn't read that as a link.",
-      advice: ['Check you copied the full address, starting with https://'],
+  if (!url || (/^(https?|ftp):$/.test(url.protocol) && !url.hostname)) {
+    // Never show a green "Looks safe" for something we couldn't even read.
+    const r = buildResult('link', [{ id: 'invalid', severity: 'medium', title: 'Not a valid link', detail: error ?? "This doesn't look like a web address, so we can't check where it goes." }], {
+      advice: ['Check you copied the full address, starting with https://', "If someone sent it to you, don't try to open it until you have the full, real address."],
     })
+    return { ...r, summary: "Caution: we couldn't read that as a link, so we can't vouch for it." }
   }
   const f: Finding[] = []
   const proto = url.protocol
@@ -133,16 +153,20 @@ export function checkLink(raw: string): ScanResult {
   if (proto === 'http:' && !assumedScheme) {
     f.push({ id: 'no-https', severity: 'medium', title: "Connection isn't encrypted (http, not https)", detail: 'Anything you type on this page could be read by others on the same network. Real banks and wallets always use https.' })
   }
-  if (url.username || url.password || /^[^/?#]*@/.test(raw.replace(/^[a-z]+:\/\//i, ''))) {
+  // Only web-style addresses have a "user@host" part; mailto:name@site.com is just an email address.
+  if (/^(https?|ftp|wss?):$/.test(proto) && (url.username || url.password || /^[^/?#]*@/.test(raw.replace(/^[a-z]+:\/\//i, '')))) {
     f.push({ id: 'at-sign', severity: 'high', title: 'Hidden real address using "@"', detail: `Everything before the "@" is ignored. This link actually goes to ${p.displayHost}.` })
   }
   if (p.isIp) {
     f.push({ id: 'ip-host', severity: 'high', title: 'Uses a raw number address instead of a name', detail: 'Legitimate companies use named websites. Scam pages often use bare IP addresses to avoid being traced.' })
   }
-  if (p.hostname.includes('xn--') || hasNonAscii(raw.split(/[/?#]/).slice(0, 3).join('/'))) {
-    f.push({ id: 'punycode', severity: 'high', title: 'Uses special characters that can disguise the address', detail: `The address really reads "${p.hostname}" but displays as "${p.displayHost}". Attackers use this to make fake sites look real.` })
-  }
   const imp = findImpersonation(p)
+  if (p.hostname.includes('xn--') || hasNonAscii(raw.split(/[/?#]/).slice(0, 3).join('/'))) {
+    // Mixed alphabets in one name (Latin + Cyrillic/Greek…) or a brand look-alike is a strong trick signal.
+    // A normal international name in one script (münchen.de, 例え.jp) is only a caution.
+    const strong = !!imp || p.displayHost.split('.').some(mixedScript)
+    f.push({ id: 'punycode', severity: strong ? 'high' : 'medium', title: 'Uses special characters that can disguise the address', detail: `The address really reads "${p.hostname}" but displays as "${p.displayHost}". Attackers use this to make fake sites look real.` })
+  }
   if (imp) {
     f.push({ id: 'lookalike', severity: imp.severity, title: imp.severity === 'medium' ? `Uses the name ${imp.brand.name} but isn't their site` : `Pretends to be ${imp.brand.name}`, detail: `"${p.displayHost}" ${imp.how}. The real site is ${imp.brand.domains[0]}.` })
   }

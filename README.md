@@ -35,7 +35,8 @@ npm run build && npm run preview   # http://localhost:4173
 Other scripts:
 
 ```bash
-npm test             # vitest: engine + TapeOut circuit tests (71)
+npm test             # vitest: engine, TapeOut circuit and QA regression tests (94)
+# end-to-end QA (Playwright, Chromium + WebKit, axe): cd qa && npm i && npx playwright install chromium webkit && BASE=https://standby-titan.vercel.app/ node e2e.mjs
 npm run screenshots  # Playwright headless screenshots -> screenshots-review/ (needs preview running; npx playwright install chromium once)
 npm run zip          # source zip (no node_modules) -> standby-mvp.zip
 ```

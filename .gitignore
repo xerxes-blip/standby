@@ -29,3 +29,7 @@ standby-mvp.zip
 .env
 rehearsal-build
 .vercel
+
+# QA tooling
+qa/node_modules
+qa/out
