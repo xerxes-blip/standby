@@ -86,7 +86,7 @@ export function AlertCard({ result, children, speak = true }: { result: ScanResu
         </div>
       )}
 
-      <div className="grid gap-5 border-t border-line/70 px-5 py-4 sm:px-6 md:grid-cols-[1fr_1.25fr]">
+      <div className="grid grid-cols-1 gap-5 border-t border-line/70 px-5 py-4 sm:px-6 md:grid-cols-[1fr_1.25fr]">
         <div>
           <h3 className="label">What to do</h3>
           <ul className="space-y-1.5 text-sm text-snow/90">

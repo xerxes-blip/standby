@@ -36,7 +36,7 @@ export default function Admin() {
         </div>
       </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-4">
+      <div className="mt-8 grid gap-4 grid-cols-1 md:grid-cols-4">
         <div className="card p-5"><p className="label">Responses</p><p className="text-3xl font-bold">{rows.length}</p></div>
         {Object.entries(GROUP_LABEL).map(([k, l]) => (
           <div key={k} className="card p-5"><p className="label">{l}</p><p className="text-3xl font-bold text-teal">{byGroup[k] ?? 0}</p></div>

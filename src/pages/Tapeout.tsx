@@ -50,7 +50,7 @@ export default function Tapeout() {
         STANDBY’s scanners run on your device. The last step, turning warning signs into <b className="text-safe">safe</b>, <b className="text-warn">warn</b> or <b className="text-danger">block</b>, is a public logic circuit made of {circuit.gateCount} NAND gates, {onChainConfigured() ? 'taped out' : 'built to be taped out'} on X Layer with TapeOut. Anyone can run it for free and get the same answer STANDBY shows you.
       </p>
 
-      <section className="mt-10 grid gap-4 md:grid-cols-3">
+      <section className="mt-10 grid gap-4 grid-cols-1 md:grid-cols-3">
         {[
           ['Private by design', 'Only 8 yes/no flags are sent. Never the link, message, file or wallet address you checked.'],
           ['Tamper-evident', 'A taped-out circuit can’t be edited. If STANDBY ever changed its rules, it would need a new circuit, in public.'],
@@ -74,7 +74,7 @@ export default function Tapeout() {
               onClick={() => setBits(Array.from({ length: 8 }, (_, i) => (on.includes(i) ? 1 : 0)))}>{label}</button>
           ))}
         </div>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <div className="mt-4 grid gap-2 grid-cols-1 sm:grid-cols-2">
           {FLAGS.map((f) => (
             <label key={f.key} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${bits[f.index] ? (f.critical ? 'border-danger/60 bg-danger/10' : 'border-warn/60 bg-warn/10') : 'border-line hover:border-teal'}`}>
               <input type="checkbox" className="mt-1 accent-teal" checked={!!bits[f.index]} onChange={() => toggle(f.index)} />
@@ -90,7 +90,7 @@ export default function Tapeout() {
       </section>
 
       {/* RULES */}
-      <section className="mt-10 grid gap-6 md:grid-cols-2">
+      <section className="mt-10 grid gap-6 grid-cols-1 md:grid-cols-2">
         <div className="card p-5 sm:p-6">
           <h2 className="text-xl font-bold">The rules, in plain words</h2>
           <ul className="mt-3 space-y-2 text-sm text-snow/90">

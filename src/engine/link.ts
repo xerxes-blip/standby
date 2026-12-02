@@ -127,6 +127,20 @@ const DRAINER_WORDS = [
 const PHISH_WORDS = ['verify', 'login', 'signin', 'sign-in', 'secure', 'account-update', 'update-account', 'suspended', 'unlock', 'billing', 'confirm']
 const RISKY_DOWNLOAD = /\.(exe|scr|apk|msi|bat|cmd|js|vbs|jar|ps1|hta|dmg|pkg|iso|lnk)(\?|#|$)/i
 
+const REDIRECT_PARAMS = /^(url|u|q|redirect|redir|redirect_url|redirecturl|goto|target|dest|destination|link|to|out|r|rurl)$/i
+
+/** If a query parameter carries an absolute http(s) link to a different, non-official site, return that host. */
+export function offSiteRedirect(url: URL, registrable: string): string | null {
+  for (const [k, v] of url.searchParams) {
+    if (!REDIRECT_PARAMS.test(k) || !/^https?:\/\//i.test(v)) continue
+    try {
+      const h = splitHost(new URL(v).hostname)
+      if (h.registrable !== registrable && !officialBrand(h.registrable)) return h.displayHost
+    } catch { /* ignore */ }
+  }
+  return null
+}
+
 export function checkLink(input: string): ScanResult {
   const raw = cleanUrlInput(input)
   const { url, assumedScheme, error } = normalizeUrlInput(raw)
@@ -192,10 +206,12 @@ export function checkLink(input: string): ScanResult {
 
   const pathAndHost = (p.displayHost + url.pathname + url.search + url.hash).toLowerCase()
   const drainerHits = official ? [] : DRAINER_WORDS.filter((w) => pathAndHost.includes(w))
+  // A bait word in the domain name itself, on a cheap/abused ending, is a drainer pattern even with one word.
+  const hostBait = drainerHits.some((w) => p.displayHost.includes(w)) && (SUSPICIOUS_TLDS.has(p.tld) || HIGH_RISK_TLDS.has(p.tld))
   if (drainerHits.length) {
     f.push({
       id: 'drainer-words',
-      severity: drainerHits.length >= 2 ? 'high' : 'medium',
+      severity: drainerHits.length >= 2 || hostBait ? 'high' : 'medium',
       title: 'Uses wallet-drainer bait words',
       detail: `Contains ${drainerHits.map((w) => `"${w}"`).join(', ')}. Fake "claim" and "airdrop" pages are the #1 way crypto wallets get emptied.`,
     })
@@ -203,6 +219,10 @@ export function checkLink(input: string): ScanResult {
   const phishHits = official ? [] : PHISH_WORDS.filter((w) => pathAndHost.includes(w) && !drainerHits.includes(w))
   if (phishHits.length) {
     f.push({ id: 'phish-words', severity: 'low', title: 'Uses account-scare words', detail: `Contains ${phishHits.map((w) => `"${w}"`).join(', ')}, common on fake login pages.` })
+  }
+  const redirTarget = offSiteRedirect(url, p.registrable)
+  if (redirTarget) {
+    f.push({ id: 'redirect-param', severity: 'medium', title: 'Link bounces you to another site', detail: `The address carries a redirect to ${redirTarget}. Scammers use trusted sites' redirect links to hide where you really end up.` })
   }
   if (RISKY_DOWNLOAD.test(url.pathname)) {
     f.push({ id: 'download', severity: 'medium', title: 'Link downloads a program', detail: 'Opening it would download an app or script, which can install malware.' })

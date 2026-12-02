@@ -103,7 +103,7 @@ function Examples({ items, onPick }: { items: [string, string][]; onPick: (v: st
 
 function Layout({ form, result }: { form: React.ReactNode; result: ScanResult | null }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+    <div className="grid gap-6 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
       <div>{form}</div>
       <div>{result ? <AlertCard result={result} /> : <EmptyResult />}</div>
     </div>
@@ -399,7 +399,7 @@ function HistoryTab() {
   items.forEach((i) => counts[i.verdict]++)
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-4">
         <Stat label="Scans" value={items.length} />
         <Stat label="Dangers caught" value={counts.danger} tone="text-danger" />
         <Stat label="Cautions" value={counts.caution} tone="text-warn" />

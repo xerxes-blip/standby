@@ -76,7 +76,7 @@ export default function Landing() {
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6" aria-labelledby="features-h">
         <h2 id="features-h" className="text-3xl font-bold sm:text-4xl">What STANDBY does, moment by moment</h2>
         <p className="mt-3 max-w-2xl text-fog">Six everyday situations where people get caught out, and the one thing STANDBY does in each.</p>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ Icon, activity, does, eg, to }) => (
             <Link key={activity} to={to} className="card group p-6 transition hover:border-teal">
               <div className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-teal text-ink"><Icon className="h-5 w-5" /></div>
@@ -154,7 +154,7 @@ export default function Landing() {
         <h2 className="text-3xl font-bold sm:text-4xl">Start free. Upgrade when it’s worth it.</h2>
         <p className="mt-3 max-w-2xl text-fog">Basic protection should be free for everyone. Pro adds always-on, advanced protection.</p>
         <p className="mt-2 inline-block rounded-md border border-warn/40 bg-warn/10 px-2 py-1 text-xs font-semibold text-warn">Example prices for research only. Not final.</p>
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <div className="mt-10 grid gap-5 grid-cols-1 md:grid-cols-2">
           <PriceCard
             name="Free"
             price="$0"
@@ -190,7 +190,7 @@ export default function Landing() {
 
       {/* EARLY ACCESS */}
       <section id="early-access" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+        <div className="grid gap-10 grid-cols-1 lg:grid-cols-[1fr_1.3fr]">
           <div>
             <h2 className="text-3xl font-bold sm:text-4xl">Help shape STANDBY</h2>
             <p className="mt-3 text-fog">
@@ -283,7 +283,7 @@ function SurveyForm() {
       </div>
       <fieldset>
         <legend className="label">1 · Which describes you best?</legend>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 grid-cols-1 sm:grid-cols-3">
           {GROUPS.map((g) => (
             <label key={g.v} className={`cursor-pointer rounded-xl border p-3 text-sm transition ${group === g.v ? 'border-teal bg-night' : 'border-line hover:border-teal/40'}`}>
               <input type="radio" name="group" value={g.v} className="sr-only" checked={group === g.v} onChange={() => setGroup(g.v)} />

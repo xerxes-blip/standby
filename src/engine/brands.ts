@@ -16,6 +16,7 @@ export const BRANDS: Brand[] = [
   { name: 'Apple', domains: ['apple.com', 'icloud.com'], keyword: 'icloud' },
   { name: 'Microsoft', domains: ['microsoft.com', 'live.com', 'office.com', 'outlook.com', 'microsoftonline.com', 'microsoft365.com', 'office365.com', 'sharepoint.com', 'msn.com', 'bing.com', 'azure.com'], keyword: 'microsoft' },
   { name: 'Amazon', domains: ['amazon.com', 'amazon.co.uk'], keyword: 'amazon' },
+  { name: 'GitHub', domains: ['github.com', 'githubusercontent.com'] },
   { name: 'Netflix', domains: ['netflix.com'], keyword: 'netflix' },
   { name: 'Facebook', domains: ['facebook.com', 'fb.com', 'meta.com'], keyword: 'facebook' },
   { name: 'Instagram', domains: ['instagram.com'], keyword: 'instagram' },
