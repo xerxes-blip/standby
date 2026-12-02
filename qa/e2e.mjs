@@ -208,7 +208,7 @@ async function rpcFail(browserType, name, mode) {
   if (st[0] === 'onchain') note('CRIT', 'rpc ' + mode, 'shows Verified on-chain while RPC is ' + mode)
   if (st[1] !== 'block') note('CRIT', 'rpc ' + mode, 'policy verdict wrong: ' + st[1])
   if (ms > 8000) note('MED', 'rpc ' + mode, `policy verdict (and voice alert) delayed ${ms} ms when RPC is ${mode}`)
-  await page.goto(BASE + '#/tapeout', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(500)
+  await ctx.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {})
   await browser.close()
 }
 
