@@ -18,20 +18,22 @@ const shot = async (name, full = false) => { await page.waitForTimeout(500); awa
 
 const waitPolicy = () => page.waitForSelector('[data-policy-source]:not([data-policy-source="pending"])', { timeout: 30000 })
 
-if (MODE === 'rehearsal') {
+if (MODE === 'rehearsal' || MODE === 'live') {
+  const SUF = MODE === 'live' ? '' : '-REHEARSAL'
   await go('/scan/wallet')
   await page.getByRole('button', { name: 'Unlimited approve' }).click()
   await waitPolicy()
-  await shot('23-wallet-verified-onchain-REHEARSAL.png', true)
+  await shot(`23-wallet-verified-onchain${SUF}.png`, true)
   await go('/scan/link')
   await page.getByRole('button', { name: 'Fake MetaMask' }).click()
   await waitPolicy()
-  await shot('24-link-verified-onchain-REHEARSAL.png', true)
+  await shot(`24-link-verified-onchain${SUF}.png`, true)
   await go('/tapeout')
   await page.getByRole('button', { name: /Claim your airdrop/ }).click()
   await page.waitForSelector('[data-testid="tapeout-badge"][data-state="onchain"]', { timeout: 30000 })
   await page.waitForSelector('[data-testid="play-verdict"]')
-  await shot('25-tapeout-page-onchain-REHEARSAL.png', true)
+  await shot(`25-tapeout-page-onchain${SUF}.png`, true)
+  if (MODE === 'live' && (await page.locator('text=REHEARSAL').count())) throw new Error('REHEARSAL tag visible in live mode')
   await browser.close()
   process.exit(0)
 }

@@ -15,9 +15,9 @@ STANDBY warns everyday people about dangerous links, scam messages, malicious fi
 - Live app: [[LIVE_URL]]
 - How STANDBY uses TapeOut (in-app page): [[LIVE_URL]]/#/tapeout
 - Network: X Layer mainnet (chain 196)
-- Processor contract address: [[PROCESSOR_ADDRESS]]  (planned: 0x526B96238cc418d909005e2E2D79e327da4BD0f7)
-- Circuit ID: [[CIRCUIT_ID]]
-- Tape-out transaction: [[TAPEOUT_TX_URL]]  (https://www.oklink.com/xlayer/tx/…)
+- Processor contract address: 0x526B96238cc418d909005e2E2D79e327da4BD0f7  (https://www.oklink.com/xlayer/address/0x526B96238cc418d909005e2E2D79e327da4BD0f7)
+- Circuit ID: 12  (taped out by wallet 0x51bd7D3e431062BD0b09B7c4eaDCe15B4ea8f8B4, block 77424765; NAND mint tx https://www.oklink.com/xlayer/tx/0xed52dd666b58cbad137a532143ba340f512aa3b557b6d6020e483a6b6c8801c6)
+- Tape-out transaction: https://www.oklink.com/xlayer/tx/0xd20e2a3aa7aec4bdcbcc70899b3ffb1e20c5abd2e6d248f257c0b73d867bcde3
 - Source code: [[REPO_URL or "zip attached"]]
 - Demo video: [[VIDEO_URL]]
 
@@ -65,7 +65,7 @@ The landing page includes an early-access sign-up with a three-question research
 - Plain-language and voice alerts work for non-experts and older family members, which drives family plans.
 
 ## TapeOut / ecosystem features used
-- **TapeOut circuits on X Layer:** STANDBY's policy is a 28-NAND circuit taped out with `tapeout(bytes nl, uint32 nIn, uint32 nOut)` on processor [[PROCESSOR_ADDRESS]], circuit #[[CIRCUIT_ID]].
+- **TapeOut circuits on X Layer:** STANDBY's policy is a 28-NAND circuit taped out with `tapeout(bytes nl, uint32 nIn, uint32 nOut)` on processor 0x526B96238cc418d909005e2E2D79e327da4BD0f7, circuit #12.
 - **`eval(uint256 id, bytes inputs)` view calls:** every scan's verdict is computed on chain through X Layer public RPC, with no wallet or gas for users.
 - **`circuitInfo()` + `netlist()`:** used at start-up to prove the on-chain circuit equals the published policy (256/256 inputs).
 - **tapeout.net canvas:** the circuit ships as a canvas file and a BLIF so anyone can open it, simulate it and re-tape it.

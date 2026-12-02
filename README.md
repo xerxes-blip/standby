@@ -104,3 +104,7 @@ scripts/         screenshots, zip, circuit build, tape-out (plan/send), mainnet 
 6. **Expand carefully** into financial-scam protection and privacy (categories 3 and 4) once the core problem is solved well.
 
 The hardware "invisible AI chip" idea is intentionally **not** in scope until research shows people want and will pay for this protection.
+
+## Live TapeOut deployment
+
+The policy circuit is taped out on X Layer mainnet: processor `0x526B96238cc418d909005e2E2D79e327da4BD0f7` ("My 4004"), **circuit #12**, tx [`0xd20e2a3a…bcde3`](https://www.oklink.com/xlayer/tx/0xd20e2a3aa7aec4bdcbcc70899b3ffb1e20c5abd2e6d248f257c0b73d867bcde3). All 256 inputs were checked against the reference policy on chain. Set `VITE_TAPEOUT_PROCESSOR`, `VITE_TAPEOUT_CIRCUIT_ID` and `VITE_TAPEOUT_TX` (see `.env.example`) to build with the live badge.
