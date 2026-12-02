@@ -24,7 +24,7 @@ const BY_ID: Record<string, number> = {
   // 6 PRESSURE
   urgency: 6, prize: 6, investment: 6, payment: 6, 'claim-bait': 6, 'drainer-words': 6, 'phish-words': 6, 'phish-combo': 6, impersonation: 6,
   // 7 DISGUISE
-  shortener: 7, 'tld-high': 7, 'tld-suspicious': 7, 'many-subdomains': 7, 'free-hosting': 7, 'long-url': 7, encoded: 7, punycode: 7,
+  shortener: 7, 'tld-high': 7, 'tld-suspicious': 7, 'many-subdomains': 7, 'free-hosting': 7, 'long-url': 7, 'redirect-param': 7, encoded: 7, punycode: 7,
   'padded-name': 7, 'html-attachment': 7, archive: 7, 'legacy-office': 7, 'no-ext': 7, download: 7, installer: 7,
   // small approvals / transfers are normal activity, not a risk flag on their own
   approval: -1, transfer: -1,

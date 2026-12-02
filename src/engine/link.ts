@@ -227,7 +227,7 @@ export function checkLink(input: string): ScanResult {
   if (RISKY_DOWNLOAD.test(url.pathname)) {
     f.push({ id: 'download', severity: 'medium', title: 'Link downloads a program', detail: 'Opening it would download an app or script, which can install malware.' })
   }
-  if (raw.length > 150) {
+  if (raw.length > (official ? 2000 : 150)) {
     f.push({ id: 'long-url', severity: 'low', title: 'Very long, cluttered link', detail: 'Long links can hide the real address in the noise.' })
   }
   if ((raw.match(/%[0-9a-f]{2}/gi) ?? []).length > 6) {

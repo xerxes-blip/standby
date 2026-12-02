@@ -23,3 +23,18 @@ describe('bug check 2026-12-03 link regressions', () => {
     for (const u of ['okx.com', 'web3.okx.com', 'https://web3.okx.com/xlayer/build-x-series', 'x.com', 'tapeout.net', 'oklink.com', 'uniswap.org', 'coinbase.com', 'https://en.wikipedia.org/wiki/Phishing', 'https://www.irs.gov/', 'https://standby-titan.vercel.app/#/scan/link']) expect(v(u), u).toBe('safe')
   })
 })
+
+describe('long official URLs', () => {
+  it('a normal long Google/Docs-style link on an official domain stays safe', () => {
+    expect(v('https://www.google.com/search?q=' + 'usdt+price+today+'.repeat(14))).toBe('safe')
+    expect(v('https://example-unknown-site.com/' + 'a'.repeat(200))).not.toBe('danger')
+  })
+})
+
+import { evaluatePolicy } from '../src/tapeout'
+describe('policy circuit sees the new findings', () => {
+  it('redirect-param raises the DISGUISE flag so the policy warns', async () => {
+    const r = checkLink('https://www.google.com/url?q=https://evil.top')
+    expect((await evaluatePolicy(r)).verdict).not.toBe('safe')
+  })
+})
