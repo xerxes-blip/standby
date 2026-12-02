@@ -33,14 +33,15 @@ export default function Landing() {
   return (
     <main>
       {/* HERO */}
-      <section className="grid-bg relative overflow-hidden">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-24">
+      <section className="relative overflow-hidden">
+        <div className="grid-bg absolute inset-0" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-24">
           <div>
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-teal/30 bg-teal/10 px-3 py-1 text-xs font-semibold text-teal">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal" /> Your personal digital security companion
+            <p className="mb-6 inline-flex items-center gap-2 border-b border-teal pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-snow">
+              <span className="h-1.5 w-1.5 bg-teal" /> Your personal digital security companion
             </p>
-            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              Stay safe online <span className="text-teal">without becoming a security expert.</span>
+            <h1 className="text-5xl font-bold leading-[1.02] sm:text-6xl lg:text-7xl">
+              Stay safe online <span className="text-fog">without becoming a security expert.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-fog">
               STANDBY watches for suspicious digital activity, warns you about potentially dangerous links and helps protect your personal information.
@@ -60,9 +61,9 @@ export default function Landing() {
       </section>
 
       {/* PHILOSOPHY */}
-      <section className="border-y border-line/70 bg-night">
-        <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
-          <p className="text-2xl font-bold leading-snug sm:text-3xl">
+      <section className="theme-inverse">
+        <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
+          <p className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
             “People shouldn’t have to become cybersecurity experts to stay safe online.”
           </p>
           <p className="mx-auto mt-5 max-w-2xl text-fog">
@@ -73,23 +74,23 @@ export default function Landing() {
 
       {/* FEATURES */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6" aria-labelledby="features-h">
-        <h2 id="features-h" className="text-3xl font-extrabold tracking-tight sm:text-4xl">What STANDBY does, moment by moment</h2>
+        <h2 id="features-h" className="text-3xl font-bold sm:text-4xl">What STANDBY does, moment by moment</h2>
         <p className="mt-3 max-w-2xl text-fog">Six everyday situations where people get caught out, and the one thing STANDBY does in each.</p>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ Icon, activity, does, eg, to }) => (
-            <Link key={activity} to={to} className="card group p-6 transition hover:-translate-y-0.5 hover:border-teal/50">
-              <div className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-teal/10 text-teal"><Icon className="h-5 w-5" /></div>
+            <Link key={activity} to={to} className="card group p-6 transition hover:border-teal">
+              <div className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-teal text-ink"><Icon className="h-5 w-5" /></div>
               <p className="text-xs font-semibold uppercase tracking-wider text-fog">{activity}</p>
               <h3 className="mt-1 text-lg font-bold">{does}</h3>
               <p className="mt-2 text-sm leading-relaxed text-fog">{eg}</p>
-              <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-teal opacity-80 group-hover:opacity-100">Try it <ArrowRight className="h-3.5 w-3.5" /></p>
+              <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-snow group-hover:underline">Try it <ArrowRight className="h-3.5 w-3.5" /></p>
             </Link>
           ))}
         </div>
       </section>
 
       {/* HOW ALERTS LOOK */}
-      <section className="border-y border-line/70 bg-night">
+      <section className="border-y border-line bg-night">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-3">
           {[
             ['1', 'You hit something', 'A link, a message, a file, a wallet request or a new network.'],
@@ -97,7 +98,7 @@ export default function Landing() {
             ['3', 'You get a clear answer', 'Green, amber or red, in plain words, read aloud if you like, with what to do next.'],
           ].map(([n, t, d]) => (
             <div key={n}>
-              <p className="font-mono text-sm text-teal">0{n}</p>
+              <p className="font-mono text-5xl font-bold text-snow">0{n}</p>
               <h3 className="mt-2 text-xl font-bold">{t}</h3>
               <p className="mt-2 text-fog">{d}</p>
             </div>
@@ -106,13 +107,13 @@ export default function Landing() {
       </section>
 
       {/* ON-CHAIN */}
-      <section id="on-chain" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6" aria-labelledby="onchain-h">
-        <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr]">
+      <section id="on-chain" className="theme-inverse scroll-mt-20" aria-labelledby="onchain-h">
+        <div className="mx-auto grid max-w-6xl items-start gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/30 bg-teal/10 px-3 py-1 text-xs font-semibold text-teal">
+            <p className="mb-5 inline-flex items-center gap-2 border-b border-teal pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-snow">
               <Link2 className="h-3.5 w-3.5" /> On-chain · TapeOut on X Layer
             </p>
-            <h2 id="onchain-h" className="text-3xl font-extrabold tracking-tight sm:text-4xl">The rulebook is public. Anyone can check it.</h2>
+            <h2 id="onchain-h" className="text-3xl font-bold sm:text-4xl">The rulebook is public. Anyone can check it.</h2>
             <p className="mt-4 text-lg leading-relaxed text-fog">
               Most security apps ask you to trust a secret black box. STANDBY’s final decision rules (when to say <span className="font-semibold text-safe">safe</span>, <span className="font-semibold text-warn">warn</span> or <span className="font-semibold text-danger">block</span>) are a tiny logic circuit stored on the X Layer blockchain with TapeOut.
             </p>
@@ -121,7 +122,7 @@ export default function Landing() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/tapeout" className="btn-primary">How STANDBY uses TapeOut <ArrowRight className="h-4 w-4" /></Link>
-              <span className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${onChainConfigured() ? 'border-teal/50 text-teal' : 'border-dashed border-fog/50 text-fog'}`}>
+              <span className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${onChainConfigured() ? 'border-teal text-snow' : 'border-dashed border-fog text-fog'}`}>
                 {onChainConfigured() ? 'Live: verdicts come from X Layer' : 'Preview: circuit simulated until it is taped out'}
               </span>
             </div>
@@ -136,7 +137,7 @@ export default function Landing() {
               const I = Icon as typeof Eye
               return (
                 <li key={i} className="card flex gap-4 p-5">
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal/10 text-teal"><I className="h-5 w-5" /></div>
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal text-ink"><I className="h-5 w-5" /></div>
                   <div>
                     <p className="font-bold">{t as string}</p>
                     <p className="mt-1 text-sm leading-relaxed text-fog">{d as string}</p>
@@ -150,7 +151,7 @@ export default function Landing() {
 
       {/* PRICING */}
       <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Start free. Upgrade when it’s worth it.</h2>
+        <h2 className="text-3xl font-bold sm:text-4xl">Start free. Upgrade when it’s worth it.</h2>
         <p className="mt-3 max-w-2xl text-fog">Basic protection should be free for everyone. Pro adds always-on, advanced protection.</p>
         <p className="mt-2 inline-block rounded-md border border-warn/40 bg-warn/10 px-2 py-1 text-xs font-semibold text-warn">Example prices for research only. Not final.</p>
         <div className="mt-10 grid gap-5 md:grid-cols-2">
@@ -191,7 +192,7 @@ export default function Landing() {
       <section id="early-access" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
           <div>
-            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Help shape STANDBY</h2>
+            <h2 className="text-3xl font-bold sm:text-4xl">Help shape STANDBY</h2>
             <p className="mt-3 text-fog">
               We’re researching before we build. Tell us what you’ve run into and what you wish your phone caught for you. Early-access members get Pro free during the beta.
             </p>
@@ -210,11 +211,11 @@ export default function Landing() {
 
 function PriceCard({ name, price, per, blurb, items, cta, highlight }: { name: string; price: string; per: string; blurb: string; items: string[]; cta: React.ReactNode; highlight?: boolean }) {
   return (
-    <div className={`card relative flex flex-col p-7 ${highlight ? 'border-teal/60 shadow-[0_0_60px_-20px_var(--color-teal)]' : ''}`}>
-      {highlight && <span className="absolute -top-3 left-7 rounded-full bg-teal px-3 py-0.5 text-xs font-bold text-ink">Advanced</span>}
+    <div className={`card relative flex flex-col p-7 ${highlight ? 'border-2 border-teal' : ''}`}>
+      {highlight && <span className="absolute -top-3 left-7 rounded-md bg-teal px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-ink">Advanced</span>}
       <h3 className="text-xl font-bold">{name}</h3>
       <p className="mt-1 text-sm text-fog">{blurb}</p>
-      <p className="mt-5 flex items-baseline gap-2"><span className="text-4xl font-extrabold">{price}</span><span className="text-sm text-fog">{per}</span></p>
+      <p className="mt-5 flex items-baseline gap-2"><span className="text-4xl font-bold">{price}</span><span className="text-sm text-fog">{per}</span></p>
       <ul className="mt-6 flex-1 space-y-2.5 text-sm">
         {items.map((i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-teal" />{i}</li>)}
       </ul>
@@ -226,15 +227,14 @@ function PriceCard({ name, price, per, blurb, items, cta, highlight }: { name: s
 function HeroDemo() {
   return (
     <div className="relative mx-auto w-full max-w-md" aria-hidden="true">
-      <div className="absolute -inset-6 rounded-[2rem] bg-teal/10 blur-3xl" />
-      <div className="card relative space-y-3 p-5">
+      <div className="card relative space-y-3 border-teal p-5">
         <div className="flex items-center gap-2 text-sm text-fog"><LogoMark className="h-5 w-5" /> STANDBY is watching</div>
         <div className="rounded-xl border border-line bg-night p-4 text-sm">
-          <p className="text-fog">New message · +234 •••• 4410</p>
+          <p className="text-fog">New message · Unknown sender •••• 4410</p>
           <p className="mt-1">URGENT: Your account is restricted. Verify within 24hrs at <span className="text-danger underline">gtbank-verify.top/login</span></p>
         </div>
         <div className="rounded-xl border-2 border-danger/70 bg-gradient-to-b from-danger/20 to-panel p-4">
-          <p className="flex items-center gap-2 font-extrabold text-danger"><ShieldAlert className="h-5 w-5" /> Danger: don’t trust this message</p>
+          <p className="flex items-center gap-2 font-bold text-danger"><ShieldAlert className="h-5 w-5" /> Danger: don’t trust this message</p>
           <p className="mt-1 text-sm text-snow/90">It pretends to be your bank, rushes you, and the link isn’t GTBank’s real site.</p>
         </div>
         <div className="rounded-xl border border-safe/50 bg-gradient-to-b from-safe/10 to-panel p-4">
@@ -285,7 +285,7 @@ function SurveyForm() {
         <legend className="label">1 · Which describes you best?</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {GROUPS.map((g) => (
-            <label key={g.v} className={`cursor-pointer rounded-xl border p-3 text-sm transition ${group === g.v ? 'border-teal bg-teal/10' : 'border-line hover:border-teal/40'}`}>
+            <label key={g.v} className={`cursor-pointer rounded-xl border p-3 text-sm transition ${group === g.v ? 'border-teal bg-night' : 'border-line hover:border-teal/40'}`}>
               <input type="radio" name="group" value={g.v} className="sr-only" checked={group === g.v} onChange={() => setGroup(g.v)} />
               <span className="block font-semibold">{g.label}</span>
               <span className="mt-0.5 block text-xs text-fog">{g.sub}</span>
@@ -297,7 +297,7 @@ function SurveyForm() {
         <legend className="label">2 · Which threats have you run into?</legend>
         <div className="flex flex-wrap gap-2">
           {THREATS.map((t) => (
-            <button type="button" key={t} onClick={() => toggle(t)} aria-pressed={threats.includes(t)} className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${threats.includes(t) ? 'border-teal bg-teal/15 text-teal' : 'border-line text-fog hover:text-snow'}`}>{t}</button>
+            <button type="button" key={t} onClick={() => toggle(t)} aria-pressed={threats.includes(t)} className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${threats.includes(t) ? 'border-teal bg-teal text-ink' : 'border-line text-fog hover:text-snow'}`}>{t}</button>
           ))}
         </div>
         <input className="input mt-3" placeholder="Something else? (optional)" value={threatsOther} onChange={(e) => setThreatsOther(e.target.value)} />

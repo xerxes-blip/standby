@@ -1,4 +1,4 @@
-import { BRANDS, FREE_HOSTING, HIGH_RISK_TLDS, MULTI_PART_SUFFIXES, SHORTENERS, SUSPICIOUS_TLDS, type Brand } from './brands'
+import { BRANDS, FREE_HOSTING, isSelfHost, HIGH_RISK_TLDS, MULTI_PART_SUFFIXES, SHORTENERS, SUSPICIOUS_TLDS, type Brand } from './brands'
 import { buildResult } from './scoring'
 import type { Finding, ScanResult } from './types'
 import { asciiSkeleton, decodeHostname, hasNonAscii, levenshtein, unicodeSkeleton } from './util'
@@ -52,7 +52,7 @@ export function normalizeUrlInput(raw: string): { url: URL | null; assumedScheme
 }
 
 function officialBrand(registrable: string): Brand | undefined {
-  return BRANDS.find((b) => b.domains.includes(registrable))
+  return BRANDS.find((b) => b.domains.includes(registrable)) ?? (isSelfHost(registrable) ? { name: 'STANDBY', domains: [registrable] } : undefined)
 }
 
 function brandLabels(b: Brand): string[] {

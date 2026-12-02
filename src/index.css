@@ -1,39 +1,65 @@
 @import "tailwindcss";
 
+/*
+ * STANDBY x TapeOut look: black and white, editorial, high contrast (after tapeout.net: near-black ink on white,
+ * hairline borders, system sans, tight headings, flat cards). Colour is reserved for verdict states only:
+ * green = safe, amber = caution, red = danger. The token names are historical ("teal" is now the black/white accent).
+ */
 @theme {
-  --color-ink: #05080f;
-  --color-night: #0a101d;
-  --color-panel: #0e1626;
-  --color-panel2: #131d31;
-  --color-line: #1e2b45;
-  --color-teal: #2ee6c5;
-  --color-teal-deep: #10b5a0;
-  --color-fog: #93a4c3;
-  --color-snow: #e8eef8;
-  --color-safe: #22c55e;
-  --color-warn: #f5a524;
-  --color-danger: #f04848;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-ink: #ffffff;       /* page background */
+  --color-night: #f5f5f3;     /* alternate band / input background */
+  --color-panel: #ffffff;     /* cards */
+  --color-panel2: #ecece8;    /* hover / pressed surfaces */
+  --color-line: #d6d6d0;      /* hairlines */
+  --color-teal: #111110;      /* the accent: black (white in inverse sections) */
+  --color-teal-deep: #000000;
+  --color-fog: #5a5a55;       /* secondary text (7:1 on white) */
+  --color-snow: #111110;      /* primary text */
+  --color-safe: #137a3c;
+  --color-warn: #8f4a00;
+  --color-danger: #c4161c;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-html { background: var(--color-ink); color-scheme: dark; }
+/* White-on-black bands. Same token names, inverted values, so every utility inside just works. */
+.theme-inverse {
+  --color-ink: #0b0b0a;
+  --color-night: #141413;
+  --color-panel: #121211;
+  --color-panel2: #1e1e1c;
+  --color-line: #2f2f2c;
+  --color-teal: #ffffff;
+  --color-teal-deep: #ffffff;
+  --color-fog: #a8a8a2;
+  --color-snow: #fafaf8;
+  --color-safe: #4ade80;
+  --color-warn: #fbbf24;
+  --color-danger: #ff6b6b;
+  background: var(--color-ink);
+  color: var(--color-snow);
+}
+
+html { background: var(--color-ink); color-scheme: light; }
 body { @apply bg-ink text-snow font-sans antialiased; min-height: 100vh; }
-::selection { background: color-mix(in srgb, var(--color-teal) 35%, transparent); }
+h1, h2 { letter-spacing: -0.035em; }
+h3 { letter-spacing: -0.015em; }
+::selection { background: var(--color-snow); color: var(--color-ink); }
 :focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; border-radius: 6px; }
 
 .grid-bg {
   background-image:
-    radial-gradient(ellipse 80% 60% at 50% -10%, color-mix(in srgb, var(--color-teal) 16%, transparent), transparent 70%),
-    linear-gradient(to right, color-mix(in srgb, var(--color-line) 45%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 45%, transparent) 1px, transparent 1px);
-  background-size: auto, 48px 48px, 48px 48px;
+    linear-gradient(to right, color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
-@utility card { @apply rounded-2xl border border-line bg-panel/80 backdrop-blur; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed; }
-@utility btn-primary { @apply btn bg-teal text-ink hover:bg-teal/90 shadow-[0_0_24px_-6px_var(--color-teal)]; }
-@utility btn-ghost { @apply btn border border-line bg-panel2/60 text-snow hover:border-teal/50 hover:text-teal; }
-@utility input { @apply w-full rounded-xl border border-line bg-night px-4 py-3 text-sm text-snow placeholder:text-fog focus:border-teal/70 focus:outline-none focus:ring-2 focus:ring-teal/25; }
+@utility card { @apply rounded-xl border border-line bg-panel; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold tracking-tight transition disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn-primary { @apply btn bg-teal text-ink hover:opacity-85; }
+@utility btn-ghost { @apply btn border border-line bg-panel text-snow hover:border-teal; }
+@utility input { @apply w-full rounded-lg border border-line bg-panel px-4 py-3 text-sm text-snow placeholder:text-fog focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25; }
 @utility label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-fog; }
 
 @keyframes pulse-ring { 0% { transform: scale(.8); opacity: .7 } 100% { transform: scale(1.8); opacity: 0 } }

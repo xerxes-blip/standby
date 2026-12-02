@@ -41,10 +41,10 @@ export default function Tapeout() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/30 bg-teal/10 px-3 py-1 text-xs font-semibold text-teal">
+      <p className="mb-5 inline-flex items-center gap-2 border-b border-teal pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-snow">
         <Link2 className="h-3.5 w-3.5" /> TapeOut · X Layer (chain 196)
       </p>
-      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">How STANDBY uses TapeOut</h1>
+      <h1 className="text-4xl font-bold sm:text-6xl">How STANDBY uses TapeOut</h1>
       <p className="mt-4 max-w-3xl text-lg leading-relaxed text-fog">
         STANDBY’s scanners run on your device. The last step, turning warning signs into <b className="text-safe">safe</b>, <b className="text-warn">warn</b> or <b className="text-danger">block</b>, is a public logic circuit made of {circuit.gateCount} NAND gates, {onChainConfigured() ? 'taped out' : 'built to be taped out'} on X Layer with TapeOut. Anyone can run it for free and get the same answer STANDBY shows you.
       </p>
@@ -55,12 +55,12 @@ export default function Tapeout() {
           ['Tamper-evident', 'A taped-out circuit can’t be edited. If STANDBY ever changed its rules, it would need a new circuit, in public.'],
           ['Free to check', 'eval() is a read-only call: no wallet, no gas, no transaction. STANDBY also checks the on-chain netlist matches the published rules before trusting it.'],
         ].map(([t, d]) => (
-          <div key={t} className="card p-5"><ShieldCheck className="h-5 w-5 text-teal" /><p className="mt-3 font-bold">{t}</p><p className="mt-1 text-sm text-fog">{d}</p></div>
+          <div key={t} className="card p-5"><ShieldCheck className="h-6 w-6 text-snow" /><p className="mt-3 font-bold">{t}</p><p className="mt-1 text-sm text-fog">{d}</p></div>
         ))}
       </section>
 
       {/* PLAYGROUND */}
-      <section className="card mt-10 p-5 sm:p-6" aria-labelledby="play-h">
+      <section className="card theme-inverse mt-10 p-5 sm:p-7" aria-labelledby="play-h">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="play-h" className="text-xl font-bold">Try the circuit</h2>
           <TapeoutBadge outcome={outcome} />
@@ -69,17 +69,17 @@ export default function Tapeout() {
         <p className="mt-1 text-sm text-fog">Switch flags on and off. {onChainConfigured() ? 'Each change calls eval() on X Layer.' : 'Until the circuit is taped out, the same gates run in your browser.'}</p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs">
           {PRESETS.map(([label, on]) => (
-            <button key={label} type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal/50 hover:text-teal"
+            <button key={label} type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal hover:text-snow"
               onClick={() => setBits(Array.from({ length: 8 }, (_, i) => (on.includes(i) ? 1 : 0)))}>{label}</button>
           ))}
         </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {FLAGS.map((f) => (
-            <label key={f.key} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${bits[f.index] ? (f.critical ? 'border-danger/60 bg-danger/10' : 'border-warn/60 bg-warn/10') : 'border-line hover:border-teal/40'}`}>
+            <label key={f.key} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${bits[f.index] ? (f.critical ? 'border-danger/60 bg-danger/10' : 'border-warn/60 bg-warn/10') : 'border-line hover:border-teal'}`}>
               <input type="checkbox" className="mt-1 accent-teal" checked={!!bits[f.index]} onChange={() => toggle(f.index)} />
               <span>
                 <span className="font-semibold">{f.label}</span>
-                <span className={`ml-2 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${f.critical ? 'bg-danger/15 text-red-300' : 'bg-warn/15 text-amber-200'}`}>{f.critical ? 'critical' : 'minor'}</span>
+                <span className={`ml-2 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${f.critical ? 'bg-danger/10 text-danger' : 'bg-warn/10 text-warn'}`}>{f.critical ? 'critical' : 'minor'}</span>
                 <span className="block text-xs text-fog">bit {f.index} · {f.plain}</span>
               </span>
             </label>
@@ -109,7 +109,7 @@ export default function Tapeout() {
             <dt className="text-fog">Output byte</dt><dd className="font-mono">0x00 safe · 0x01 warn · 0x03 block</dd>
             <dt className="text-fog">Netlist</dt><dd>{circuit.bytes.length} bytes</dd>
             <dt className="text-fog">Network</dt><dd>{XLAYER.name}, chain {XLAYER.chainId}</dd>
-            <dt className="text-fog">Processor</dt><dd className="break-all font-mono text-xs">{TAPEOUT.processor ? <a className="text-teal hover:underline" href={`${XLAYER.explorer}/address/${TAPEOUT.processor}`} target="_blank" rel="noreferrer">{TAPEOUT.processor} <ExternalLink className="inline h-3 w-3" /></a> : 'not taped out yet'}</dd>
+            <dt className="text-fog">Processor</dt><dd className="break-all font-mono text-xs">{TAPEOUT.processor ? <a className="text-snow underline underline-offset-2" href={`${XLAYER.explorer}/address/${TAPEOUT.processor}`} target="_blank" rel="noreferrer">{TAPEOUT.processor} <ExternalLink className="inline h-3 w-3" /></a> : 'not taped out yet'}</dd>
             <dt className="text-fog">Circuit ID</dt><dd className="font-mono">{TAPEOUT.circuitId !== null ? `#${TAPEOUT.circuitId}` : '–'}</dd>
           </dl>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -121,7 +121,7 @@ export default function Tapeout() {
       </section>
 
       <details className="card mt-6 p-5 sm:p-6">
-        <summary className="cursor-pointer font-bold"><Cpu className="mr-2 inline h-4 w-4 text-teal" />All {circuit.gateCount} gates</summary>
+        <summary className="cursor-pointer font-bold"><Cpu className="mr-2 inline h-4 w-4" />All {circuit.gateCount} gates</summary>
         <ol className="mt-3 grid gap-x-6 gap-y-1 font-mono text-xs text-fog sm:grid-cols-2">
           {circuit.gates.map((g) => (
             <li key={g.out}><span className="text-snow">s{g.out}</span> = NAND(s{g.a}, s{g.b}) <span className="text-fog">// {g.name}</span></li>
@@ -132,7 +132,7 @@ export default function Tapeout() {
       </details>
 
       <p className="mt-10 text-sm text-fog">
-        TapeOut is an open protocol where logic circuits built from NAND gates are stored on-chain as NFTs and can be evaluated by anyone. <a className="text-teal underline underline-offset-2" href="https://www.tapeout.net/" target="_blank" rel="noreferrer">tapeout.net</a> · <a className="text-teal underline underline-offset-2" href="https://github.com/TapeOutProtocol/TapeKit" target="_blank" rel="noreferrer">TapeKit</a> · <Link className="text-teal underline underline-offset-2" to="/scan/wallet">Try a wallet check</Link>
+        TapeOut is an open protocol where logic circuits built from NAND gates are stored on-chain as NFTs and can be evaluated by anyone. <a className="font-semibold text-snow underline underline-offset-2" href="https://www.tapeout.net/" target="_blank" rel="noreferrer">tapeout.net</a> · <a className="font-semibold text-snow underline underline-offset-2" href="https://github.com/TapeOutProtocol/TapeKit" target="_blank" rel="noreferrer">TapeKit</a> · <Link className="font-semibold text-snow underline underline-offset-2" to="/scan/wallet">Try a wallet check</Link>
       </p>
     </main>
   )

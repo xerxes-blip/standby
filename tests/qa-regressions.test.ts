@@ -185,3 +185,26 @@ describe('fallback note', () => {
     expect(shortError(null)).toBe('unknown error')
   })
 })
+
+describe('trust list: STANDBY rates its own site as official', () => {
+  it('rates standby-titan.vercel.app Safe, but keeps the free-hosting rule for other free hosts', async () => {
+    const { finalVerdictFor } = { finalVerdictFor: (u: string) => finalVerdict(checkLink(u)) }
+    for (const u of ['https://standby-titan.vercel.app', 'https://standby-titan.vercel.app/#/tapeout', 'standby-titan.vercel.app', 'https://STANDBY-TITAN.vercel.app/scan']) {
+      const r = checkLink(u)
+      expect(ids(r), u).toEqual([])
+      expect(finalVerdictFor(u), u).toBe('safe')
+      expect(r.summary).toMatch(/official STANDBY/)
+    }
+    for (const u of ['https://xerxes.github.io', 'https://someone.vercel.app', 'https://x.netlify.app', 'https://x.pages.dev']) expect(ids(checkLink(u)), u).toContain('free-hosting')
+  })
+  it('does not trust look-alikes of the STANDBY name', () => {
+    for (const u of ['https://standby-titan.netlify.app', 'https://standby-titan.com', 'https://standby-titan.vercel.app.evil.xyz', 'https://standby-titan.vercel.app@evil.xyz']) expect(finalVerdict(checkLink(u)), u).not.toBe('safe')
+  })
+  it('trusts the exact origin it is served from, never the shared suffix', async () => {
+    const { registerSelfHost } = await import('../src/engine')
+    registerSelfHost('example-clone.vercel.app'); registerSelfHost('vercel.app'); registerSelfHost('localhost'); registerSelfHost('127.0.0.1')
+    expect(ids(checkLink('https://standby.example-clone.vercel.app'))).toEqual([])
+    expect(ids(checkLink('https://other.vercel.app'))).toContain('free-hosting')
+    expect(ids(checkLink('http://127.0.0.1:3000'))).toContain('ip-host')
+  })
+})

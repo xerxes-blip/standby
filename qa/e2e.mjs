@@ -216,9 +216,16 @@ async function axe(BASEURL) {
   const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, bypassCSP: true })
   for (const r of ROUTES) {
     await page.goto(BASEURL + '#' + r, { waitUntil: 'networkidle' })
-    if (r === '/scan/link') { await page.getByRole('button', { name: 'Fake MetaMask' }).click(); await waitPolicy(page) }
+    const demo = { '/scan/link': ['Fake MetaMask', 'Official Uniswap'], '/scan/message': ['Bank SMS', 'Normal'], '/scan/wallet': ['Unlimited approve', 'Normal swap approval'], '/scan/file': ['Fake PDF', 'Normal PDF'] }[r]
+    for (const d of demo ?? []) {
+      await page.getByRole('button', { name: d, exact: true }).click(); await waitPolicy(page); await page.waitForTimeout(900)
+      await page.addScriptTag({ content: AXE })
+      const o = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.map((v) => `${v.impact} ${v.id}: ${v.nodes[0].target.join(' ')} :: ${v.nodes[0].any[0]?.message ?? ''}`))
+      for (const x of o) note('MED', `axe ${r} [${d}]`, x)
+    }
+    await page.waitForTimeout(900)
     await page.addScriptTag({ content: AXE })
-    const out = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.map((v) => `${v.impact} ${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' ; ')}`))
+    const out = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.map((v) => `${v.impact} ${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' ; ')} :: ${v.nodes[0].any[0]?.message ?? ''}`))
     for (const o of out) note(o.startsWith('critical') || o.startsWith('serious') ? 'MED' : 'LOW', 'axe ' + r, o)
   }
   // keyboard: tab through scan page

@@ -27,7 +27,7 @@ export default function Admin() {
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Customer research</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Customer research</h1>
           <p className="mt-1 text-fog">Early-access sign-ups and survey answers saved in this browser.</p>
         </div>
         <div className="flex gap-2">
@@ -37,9 +37,9 @@ export default function Admin() {
       </div>
 
       <div className="mt-8 grid gap-4 md:grid-cols-4">
-        <div className="card p-5"><p className="label">Responses</p><p className="text-3xl font-extrabold">{rows.length}</p></div>
+        <div className="card p-5"><p className="label">Responses</p><p className="text-3xl font-bold">{rows.length}</p></div>
         {Object.entries(GROUP_LABEL).map(([k, l]) => (
-          <div key={k} className="card p-5"><p className="label">{l}</p><p className="text-3xl font-extrabold text-teal">{byGroup[k] ?? 0}</p></div>
+          <div key={k} className="card p-5"><p className="label">{l}</p><p className="text-3xl font-bold text-teal">{byGroup[k] ?? 0}</p></div>
         ))}
       </div>
 

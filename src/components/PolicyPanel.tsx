@@ -14,13 +14,13 @@ export function TapeoutBadge({ outcome }: { outcome: PolicyOutcome | null }) {
   }
   if (outcome.source === 'onchain') {
     return (
-      <span data-testid="tapeout-badge" data-state="onchain" className="inline-flex items-center gap-1.5 rounded-full border border-teal/60 bg-teal/10 px-2.5 py-1 text-xs font-semibold text-teal">
+      <span data-testid="tapeout-badge" data-state="onchain" className="inline-flex items-center gap-1.5 rounded-full border border-teal bg-teal px-2.5 py-1 text-xs font-semibold text-ink">
         <Link2 className="h-3.5 w-3.5" /> Verified on TapeOut / X Layer{isRehearsalRpc() && <span className="ml-1 rounded bg-warn/20 px-1 text-[10px] text-warn" title="Local rehearsal RPC: the tape-out is simulated on real X Layer state">REHEARSAL</span>}
       </span>
     )
   }
   return (
-    <span data-testid="tapeout-badge" data-state="simulated" title={outcome.note} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-fog/50 px-2.5 py-1 text-xs font-semibold text-fog">
+    <span data-testid="tapeout-badge" data-state="simulated" title={outcome.note} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-fog px-2.5 py-1 text-xs font-semibold text-fog">
       <Cpu className="h-3.5 w-3.5" /> TapeOut policy: simulated (not yet on-chain)
     </span>
   )
@@ -29,26 +29,26 @@ export function TapeoutBadge({ outcome }: { outcome: PolicyOutcome | null }) {
 export function PolicyPanel({ outcome }: { outcome: PolicyOutcome | null }) {
   const raised = new Set(outcome?.flags.reasons.map((r) => r.flag.index) ?? [])
   return (
-    <div className="border-t border-line/70 bg-ink/30 px-5 py-4 sm:px-6" aria-label="On-chain policy verdict">
+    <div className="border-t border-line/70 bg-night px-5 py-4 sm:px-6" aria-label="On-chain policy verdict">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="label !mb-0 mr-1">Policy circuit</h3>
         <TapeoutBadge outcome={outcome} />
         {outcome && (
           <span className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold ${PILL[outcome.verdict]}`}>{POLICY_LABEL[outcome.verdict]}</span>
         )}
-        <Link to="/tapeout" className="ml-auto text-xs text-fog hover:text-teal">How this works</Link>
+        <Link to="/tapeout" className="ml-auto text-xs text-fog hover:text-snow">How this works</Link>
       </div>
       {outcome && (
         <>
           <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Risk flags sent to the circuit">
             {FLAGS.map((f) => (
               <li key={f.key} title={f.plain}
-                className={`rounded-md border px-2 py-0.5 text-[11px] ${raised.has(f.index) ? (f.critical ? 'border-danger/60 bg-danger/10 text-danger' : 'border-warn/60 bg-warn/10 text-warn') : 'border-line text-fog/50'}`}>
+                className={`rounded-md border px-2 py-0.5 text-[11px] ${raised.has(f.index) ? (f.critical ? 'border-danger/60 bg-danger/10 text-danger' : 'border-warn/60 bg-warn/10 text-warn') : 'border-line text-fog'}`}>
                 {f.label}
               </li>
             ))}
           </ul>
-          <p className="mt-2.5 font-mono text-[11px] text-fog/80">
+          <p className="mt-2.5 font-mono text-[11px] text-fog">
             eval(flags {outcome.inputHex}) → {outcome.outputHex}
             {outcome.source === 'onchain' && outcome.circuitId && <> · circuit #{outcome.circuitId}{outcome.ms != null && <> · {outcome.ms} ms</>}</>}
           </p>

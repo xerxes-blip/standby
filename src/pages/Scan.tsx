@@ -40,16 +40,16 @@ export default function Scan() {
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Scanner</h1>
+          <h1 className="text-3xl font-bold tracking-tighter">Scanner</h1>
           <p className="mt-1 text-fog">Paste it, drop it, or describe it. STANDBY tells you if it’s safe, in plain words.</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`rounded-full border px-2.5 py-1 text-xs ${intelEnabled ? 'border-teal/50 text-teal' : 'border-line text-fog'}`} title="Live threat-intel feeds are optional and configured on a proxy server">
+          <span className={`rounded-full border px-2.5 py-1 text-xs ${intelEnabled ? 'border-teal text-snow' : 'border-line text-fog'}`} title="Live threat-intel feeds are optional and configured on a proxy server">
             Live threat intel: {intelEnabled ? 'on' : 'off (on-device checks)'}
           </span>
           <button
             type="button"
-            className={`btn-ghost !py-1.5 ${voice ? '!border-teal/50 !text-teal' : ''}`}
+            className={`btn-ghost !py-1.5 ${voice ? '!border-teal' : ''}`}
             aria-pressed={voice}
             disabled={!voiceSupported()}
             onClick={() => { const v = !voice; setVoice(v); setVoiceOn(v); if (!v) stopSpeaking() }}
@@ -59,10 +59,10 @@ export default function Scan() {
         </div>
       </div>
 
-      <div role="tablist" aria-label="Scan type" className="mb-6 flex gap-1 overflow-x-auto rounded-2xl border border-line bg-night p-1.5">
+      <div role="tablist" aria-label="Scan type" className="mb-6 flex gap-1 overflow-x-auto rounded-xl border border-line bg-night p-1.5">
         {TABS.map(({ id, label, Icon }) => (
           <NavLink key={id} to={`/scan/${id}`} role="tab" aria-selected={current.id === id}
-            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${current.id === id ? 'bg-panel2 text-teal shadow-inner' : 'text-fog hover:text-snow'}`}>
+            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${current.id === id ? 'bg-teal text-ink' : 'text-fog hover:text-snow'}`}>
             <Icon className="h-4 w-4" /> {label}
           </NavLink>
         ))}
@@ -95,7 +95,7 @@ function Examples({ items, onPick }: { items: [string, string][]; onPick: (v: st
     <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
       <span className="text-fog">Try:</span>
       {items.map(([label, v]) => (
-        <button type="button" key={label} onClick={() => onPick(v)} className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal/50 hover:text-teal">{label}</button>
+        <button type="button" key={label} onClick={() => onPick(v)} className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal hover:text-snow">{label}</button>
       ))}
     </div>
   )
@@ -259,7 +259,7 @@ function FileTab() {
             role="button"
             aria-busy={busy}
             tabIndex={0}
-            className={`grid cursor-pointer place-items-center rounded-2xl border-2 border-dashed p-10 text-center transition ${drag ? 'border-teal bg-teal/10' : 'border-line hover:border-teal/50'}`}
+            className={`grid cursor-pointer place-items-center rounded-xl border-2 border-dashed p-10 text-center transition ${drag ? 'border-teal bg-night' : 'border-line hover:border-teal/50'}`}
           >
             <UploadCloud className="h-10 w-10 text-teal" />
             <p className="mt-3 font-semibold">{busy ? 'Checking…' : 'Drop a file here or click to choose'}</p>
@@ -268,13 +268,13 @@ function FileTab() {
           <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-label="Choose a file to check" onChange={(e) => { const f = e.target.files?.[0]; if (f) handle(f); e.target.value = '' }} />
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
             <span className="text-fog">Try a sample:</span>
-            <button type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal/50 hover:text-teal" onClick={() => demo('Invoice_Nov2026.pdf.exe', [0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0])}>Invoice.pdf.exe</button>
-            <button type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal/50 hover:text-teal" onClick={() => demo('bank-statement.pdf', [0x4d, 0x5a, 0x90, 0, 3, 0])}>Fake PDF</button>
-            <button type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal/50 hover:text-teal" onClick={() => demo('salary_review.docm', 'PK\u0003\u0004')}>Macro doc</button>
-            <button type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal/50 hover:text-teal" onClick={() => demo('notes.pdf', '%PDF-1.7\n%âãÏÓ\n1 0 obj << /Type /Catalog >> endobj')}>Normal PDF</button>
+            <button type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal hover:text-snow" onClick={() => demo('Invoice_Nov2026.pdf.exe', [0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0])}>Invoice.pdf.exe</button>
+            <button type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal hover:text-snow" onClick={() => demo('bank-statement.pdf', [0x4d, 0x5a, 0x90, 0, 3, 0])}>Fake PDF</button>
+            <button type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal hover:text-snow" onClick={() => demo('salary_review.docm', 'PK\u0003\u0004')}>Macro doc</button>
+            <button type="button" className="rounded-full border border-line px-2.5 py-1 text-fog hover:border-teal hover:text-snow" onClick={() => demo('notes.pdf', '%PDF-1.7\n%âãÏÓ\n1 0 obj << /Type /Catalog >> endobj')}>Normal PDF</button>
           </div>
           {hash && (
-            <a className="mt-4 inline-flex items-center gap-1.5 text-xs text-fog hover:text-teal" href={`https://www.virustotal.com/gui/file/${hash}`} target="_blank" rel="noreferrer noopener">
+            <a className="mt-4 inline-flex items-center gap-1.5 text-xs text-fog hover:text-snow" href={`https://www.virustotal.com/gui/file/${hash}`} target="_blank" rel="noreferrer noopener">
               <Download className="h-3.5 w-3.5 rotate-180" /> Look up this hash on VirusTotal (sends only the hash, not the file)
             </a>
           )}
@@ -437,7 +437,7 @@ function Stat({ label, value, tone = 'text-snow' }: { label: string; value: numb
   return (
     <div className="card p-5">
       <p className="text-xs font-semibold uppercase tracking-wider text-fog">{label}</p>
-      <p className={`mt-1 text-3xl font-extrabold ${tone}`}>{value}</p>
+      <p className={`mt-1 text-3xl font-bold ${tone}`}>{value}</p>
     </div>
   )
 }

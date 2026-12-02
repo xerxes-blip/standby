@@ -8,6 +8,9 @@ export interface Brand {
 }
 
 export const BRANDS: Brand[] = [
+  // STANDBY's own production site. Rated official so the scanner doesn't flag itself, while every OTHER
+  // vercel.app / netlify.app / github.io … host still gets the free-hosting rule.
+  { name: 'STANDBY', domains: ['standby-titan.vercel.app'] },
   { name: 'PayPal', domains: ['paypal.com', 'paypal.me'], keyword: 'paypal' },
   { name: 'Google', domains: ['google.com', 'gmail.com', 'youtube.com', 'goo.gl', 'google.com.ng'], keyword: 'google' },
   { name: 'Apple', domains: ['apple.com', 'icloud.com'], keyword: 'icloud' },
@@ -75,3 +78,15 @@ export const FREE_HOSTING = new Set([
   'github.io', 'vercel.app', 'netlify.app', 'pages.dev', 'web.app', 'firebaseapp.com', 'herokuapp.com',
   'blogspot.com', 'weebly.com', 'wixsite.com', 'glitch.me', 'repl.co', 'workers.dev', 'ipfs.io',
 ])
+
+/**
+ * Hosts the app is itself served from (set at start-up from location.hostname). Only the exact registrable host
+ * is trusted: for free hosts that is the single project hostname, never the shared suffix like vercel.app.
+ */
+const SELF_HOSTS = new Set<string>()
+export function registerSelfHost(hostname: string): void {
+  const h = hostname.trim().toLowerCase().replace(/\.$/, '')
+  if (!h || h === 'localhost' || /^[\d.]+$/.test(h) || h.includes(':') || h.endsWith('.local') || !h.includes('.')) return
+  SELF_HOSTS.add(h)
+}
+export const isSelfHost = (host: string) => SELF_HOSTS.has(host)

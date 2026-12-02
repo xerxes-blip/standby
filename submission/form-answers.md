@@ -24,7 +24,7 @@ STANDBY warns everyday people about dangerous links, scam messages, malicious fi
 ## Project description (product / service)
 Most people meet online threats in five places: links, messages, downloads, wallet transaction requests and public Wi-Fi. Security tools usually speak in jargon or hide their logic in a black box. STANDBY is a web app (browser extension and mobile next) that you paste or drop things into. It answers with a big green, amber or red card in plain words, says the verdict out loud, and tells you exactly what to do next.
 
-- **Links:** look-alike domains for about 40 banks, brands and crypto sites (including Nigerian banks), punycode tricks, raw-IP hosts, shorteners, drainer words.
+- **Links:** look-alike domains for about 40 banks, brands and crypto sites (banks and payment apps across several regions), punycode tricks, raw-IP hosts, shorteners, drainer words.
 - **Messages:** urgency, fake support, requests for recovery phrases or one-time codes, prize and investment bait. Every link inside is checked too.
 - **Files:** double extensions like `invoice.pdf.exe`, disguised programs (magic-byte check), macros. Files are hashed in the browser and never uploaded.
 - **Wallet:** decodes approve, setApprovalForAll, permit and Permit2. Flags unlimited approvals and unknown spenders, and warns if you paste a seed phrase.
@@ -47,7 +47,7 @@ If the RPC is unreachable, STANDBY runs the identical gates locally and labels t
 
 ## Target users and how we reach them
 1. **Digital-asset users** on X Layer and OKX Wallet: people who connect wallets, claim airdrops and sign approvals. This is the highest-loss group. We reach them through X Layer and OKX community channels, crypto Twitter/X, Telegram groups, airdrop communities, and co-marketing with X Layer dApps, which can embed the free policy check.
-2. **Banking and payment app users,** starting in Nigeria and other high-scam mobile markets (bank SMS phishing, fake support, OTP theft). We reach them through WhatsApp and Telegram sharing ("check this link"), creator partnerships, and fintech/bank partnerships.
+2. **Banking and payment app users,** starting in high scam markets globally (bank SMS phishing, fake support, OTP theft). We reach them through WhatsApp and Telegram sharing ("check this link"), creator partnerships, and fintech/bank partnerships.
 3. **Everyday smartphone users** who browse, download and get links all day. We reach them through a free web scanner, word of mouth from the share card, and later app-store and extension-store listings.
 
 The landing page includes an early-access sign-up with a three-question research survey (user group, threats met, wish list) to validate which features matter most.
@@ -84,7 +84,7 @@ STANDBY was started and built during the event window (first commit 1 Dec 2026).
   - A mainnet rehearsal (eth_simulateV1) that mints NAND, tapes out and evaluates all 256 inputs on real X Layer state: 256/256 match.
   - A tape-out script with live fee checks.
   - A local rehearsal RPC.
-- 94 automated unit tests in total, plus an end-to-end QA run (Chromium and WebKit, desktop and mobile sizes, axe accessibility, RPC-failure and tampered-RPC checks).
+- 97 automated unit tests in total, plus an end-to-end QA run (Chromium and WebKit, desktop and mobile sizes, axe accessibility, RPC-failure and tampered-RPC checks).
 
 ## Team
 [[D's name / handle, role, contact]]

@@ -17,7 +17,7 @@ const SEV: Record<Severity, { dot: string; label: string }> = {
   high: { dot: 'bg-danger', label: 'High' },
   medium: { dot: 'bg-warn', label: 'Medium' },
   low: { dot: 'bg-warn/60', label: 'Low' },
-  info: { dot: 'bg-teal/70', label: 'Note' },
+  info: { dot: 'bg-fog', label: 'Note' },
 }
 
 export function VerdictPill({ verdict }: { verdict: Verdict }) {
@@ -51,9 +51,9 @@ export function AlertCard({ result, children, speak = true }: { result: ScanResu
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
-            <p className={`text-2xl font-extrabold tracking-tight sm:text-3xl ${s.text}`}>{s.label === 'Looks safe' ? 'Looks safe' : s.label}</p>
+            <p className={`text-2xl font-bold tracking-tight sm:text-3xl ${s.text}`}>{s.label === 'Looks safe' ? 'Looks safe' : s.label}</p>
             <span className="rounded-full bg-ink/60 px-2.5 py-0.5 font-mono text-xs text-fog">risk {result.score}/100</span>
-            <button type="button" onClick={() => speakResult(spoken, policy)} className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-fog hover:text-teal" title="Read the verdict aloud">
+            <button type="button" onClick={() => speakResult(spoken, policy)} className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-fog hover:text-snow" title="Read the verdict aloud">
               <Volume2 className="h-4 w-4" /> Replay voice
             </button>
           </div>
