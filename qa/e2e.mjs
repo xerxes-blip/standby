@@ -213,7 +213,7 @@ async function rpcFail(browserType, name, mode) {
 }
 
 async function axe(BASEURL) {
-  const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, bypassCSP: true })
   for (const r of ROUTES) {
     await page.goto(BASEURL + '#' + r, { waitUntil: 'networkidle' })
     if (r === '/scan/link') { await page.getByRole('button', { name: 'Fake MetaMask' }).click(); await waitPolicy(page) }
