@@ -6,6 +6,7 @@ import {
   FLAGS, POLICY_LABEL, TAPEOUT, XLAYER, blif, buildPolicyCircuit, canvasJson, evaluateFlags, onChainConfigured, type PolicyOutcome,
 } from '../tapeout'
 import { toHex } from '../tapeout/netlist'
+import { MonoWrap } from '../components/MonoWrap'
 
 const PRESETS: [string, number[]][] = [
   ['Clean link', []],
@@ -103,14 +104,34 @@ export default function Tapeout() {
         </div>
         <div className="card p-5 sm:p-6">
           <h2 className="text-xl font-bold">The circuit</h2>
-          <dl className="mt-3 grid grid-cols-[8rem_1fr] gap-y-1.5 text-sm">
-            <dt className="text-fog">Gates</dt><dd>{circuit.gateCount} NAND, no latches</dd>
-            <dt className="text-fog">Pins</dt><dd>8 in, 2 out (out0 = alert, out1 = block)</dd>
-            <dt className="text-fog">Output byte</dt><dd className="font-mono">0x00 safe · 0x01 warn · 0x03 block</dd>
-            <dt className="text-fog">Netlist</dt><dd>{circuit.bytes.length} bytes</dd>
-            <dt className="text-fog">Network</dt><dd>{XLAYER.name}, chain {XLAYER.chainId}</dd>
-            <dt className="text-fog">Processor</dt><dd className="break-all font-mono text-xs">{TAPEOUT.processor ? <a className="text-snow underline underline-offset-2" href={`${XLAYER.explorer}/address/${TAPEOUT.processor}`} target="_blank" rel="noreferrer">{TAPEOUT.processor} <ExternalLink className="inline h-3 w-3" /></a> : 'not taped out yet'}</dd>
-            <dt className="text-fog">Circuit ID</dt><dd className="font-mono">{TAPEOUT.circuitId !== null ? `#${TAPEOUT.circuitId}` : '–'}</dd>
+          <dl className="mt-3 space-y-2 text-sm">
+            {([
+              ['Gates', `${circuit.gateCount} NAND, no latches`],
+              ['Pins', '8 in, 2 out (out0 = alert, out1 = block)'],
+              ['Output byte', '0x00 safe · 0x01 warn · 0x03 block'],
+              ['Netlist', `${circuit.bytes.length} bytes`],
+              ['Network', `${XLAYER.name}, chain ${XLAYER.chainId}`],
+            ] as [string, string][]).map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-fog">{k}</dt>
+                <dd className={k === 'Output byte' ? 'font-mono text-xs' : ''}>{v}</dd>
+              </div>
+            ))}
+            <div>
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-fog">Processor</dt>
+              <dd className="min-w-0 font-mono text-xs">
+                {TAPEOUT.processor ? (
+                  <a className="inline-flex max-w-full items-center gap-1 text-snow underline underline-offset-2" href={`${XLAYER.explorer}/address/${TAPEOUT.processor}`} target="_blank" rel="noreferrer">
+                    <MonoWrap text={TAPEOUT.processor} />
+                    <ExternalLink className="h-3 w-3 shrink-0" />
+                  </a>
+                ) : 'not taped out yet'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-fog">Circuit ID</dt>
+              <dd className="font-mono">{TAPEOUT.circuitId !== null ? `#${TAPEOUT.circuitId}` : '–'}</dd>
+            </div>
           </dl>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={() => download('standby-policy.tapeout-canvas.json', canvasJson())}><Download className="h-3.5 w-3.5" /> Canvas file</button>
@@ -128,7 +149,7 @@ export default function Tapeout() {
           ))}
         </ol>
         <p className="mt-3 text-xs text-fog">Signals: s0 = 0, s1 = 1, s2–s9 = flag bits 0–7. The last two signals are the outputs.</p>
-        <p className="mt-2 break-all font-mono text-[10px] text-fog">{hex}</p>
+        <p className="mono-wrap mt-2 font-mono text-[10px] leading-5 text-fog"><MonoWrap text={hex} /></p>
       </details>
 
       <p className="mt-10 text-sm text-fog">

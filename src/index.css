@@ -61,6 +61,23 @@ h3 { letter-spacing: -0.015em; }
 @utility btn-ghost { @apply btn border border-line bg-panel text-snow hover:border-teal; }
 @utility input { @apply w-full rounded-lg border border-line bg-panel px-4 py-3 text-sm text-snow placeholder:text-fog focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25; }
 @utility label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-fog; }
+/* Wrap long hosts/hex at punctuation or <wbr> points, never mid-letter (break-all looks like a typo). */
+@utility mono-wrap {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+/* Hex and 0x addresses: keep one line so a mid-digit wrap can't look like a typo. */
+@utility mono-scroll {
+  display: inline-block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  max-width: 100%;
+  vertical-align: bottom;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+main { overflow-wrap: break-word; }
 
 @keyframes pulse-ring { 0% { transform: scale(.8); opacity: .7 } 100% { transform: scale(1.8); opacity: 0 } }
 .pulse-ring { animation: pulse-ring 2.4s cubic-bezier(.2,.6,.4,1) infinite; }

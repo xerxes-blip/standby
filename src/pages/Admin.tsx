@@ -68,7 +68,7 @@ export default function Admin() {
             {rows.map((r) => (
               <tr key={r.id} className="align-top">
                 <td className="px-4 py-3 text-xs text-fog">{new Date(r.at).toLocaleString()}</td>
-                <td className="px-4 py-3">{r.email}</td>
+                <td className="mono-wrap px-4 py-3 font-mono text-xs">{r.email}</td>
                 <td className="px-4 py-3">{GROUP_LABEL[r.group] ?? r.group}</td>
                 <td className="px-4 py-3 text-fog">{[...r.threats, r.threatsOther].filter(Boolean).join(', ')}</td>
                 <td className="px-4 py-3 text-fog">{r.currentProtection}</td>

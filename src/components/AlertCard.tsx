@@ -5,6 +5,7 @@ import { combinedVerdict } from '../tapeout'
 import { usePolicy } from '../lib/usePolicy'
 import { speakResult } from '../lib/voice'
 import { PolicyPanel } from './PolicyPanel'
+import { MonoWrap, WrapText } from './MonoWrap'
 
 const VERDICT_STYLE: Record<Verdict, { label: string; ring: string; bg: string; text: string; bar: string; Icon: typeof CheckCircle2 }> = {
   safe: { label: 'Looks safe', ring: 'border-safe/50', bg: 'from-safe/15', text: 'text-safe', bar: 'bg-safe', Icon: CheckCircle2 },
@@ -75,9 +76,9 @@ export function AlertCard({ result, children, speak = true }: { result: ScanResu
                 <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${SEV[f.severity].dot}`} title={SEV[f.severity].label} />
                 <div>
                   <p className="font-semibold text-snow">
-                    {f.title} <span className="ml-1 text-[10px] font-bold uppercase tracking-wider text-fog">{SEV[f.severity].label}</span>
+                    {<WrapText text={f.title} />} <span className="ml-1 text-[10px] font-bold uppercase tracking-wider text-fog">{SEV[f.severity].label}</span>
                   </p>
-                  <p className="text-sm leading-relaxed text-fog">{f.detail}</p>
+                  <p className="text-sm leading-relaxed text-fog">{<WrapText text={f.detail} />}</p>
                 </div>
               </li>
             ))}
@@ -97,11 +98,11 @@ export function AlertCard({ result, children, speak = true }: { result: ScanResu
         {result.details && Object.keys(result.details).length > 0 && (
           <div>
             <h3 className="label">Details</h3>
-            <dl className="space-y-1 text-sm">
+            <dl className="space-y-3 text-sm">
               {Object.entries(result.details).map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[minmax(0,7.5rem)_1fr] gap-2">
-                  <dt className="text-fog">{k}</dt>
-                  <dd className="break-all whitespace-pre-line font-mono text-xs leading-5 text-snow/90">{v}</dd>
+                <div key={k}>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-fog">{k}</dt>
+                  <dd className="mt-0.5 whitespace-pre-line font-mono text-xs leading-5 text-snow"><MonoWrap text={v} /></dd>
                 </div>
               ))}
             </dl>
