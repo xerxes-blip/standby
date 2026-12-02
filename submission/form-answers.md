@@ -18,7 +18,7 @@ STANDBY warns everyday people about dangerous links, scam messages, malicious fi
 - Processor contract address: 0x526B96238cc418d909005e2E2D79e327da4BD0f7  (https://www.oklink.com/xlayer/address/0x526B96238cc418d909005e2E2D79e327da4BD0f7)
 - Circuit ID: 12  (taped out by wallet 0x51bd7D3e431062BD0b09B7c4eaDCe15B4ea8f8B4, block 77424765; NAND mint tx https://www.oklink.com/xlayer/tx/0xed52dd666b58cbad137a532143ba340f512aa3b557b6d6020e483a6b6c8801c6)
 - Tape-out transaction: https://www.oklink.com/xlayer/tx/0xd20e2a3aa7aec4bdcbcc70899b3ffb1e20c5abd2e6d248f257c0b73d867bcde3
-- Source code: [[REPO_URL or "zip attached"]]
+- Source code: https://github.com/xerxes-blip/standby
 - Demo video: [[VIDEO_URL]]
 
 ## Project description (product / service)
