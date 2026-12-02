@@ -12,8 +12,8 @@ STANDBY: your personal digital security companion
 STANDBY warns everyday people about dangerous links, scam messages, malicious files and wallet-draining transaction requests in plain words, and its final safe / warn / block decision is a public TapeOut circuit on X Layer that anyone can check.
 
 ## Links and addresses
-- Live app: [[LIVE_URL]]
-- How STANDBY uses TapeOut (in-app page): [[LIVE_URL]]/#/tapeout
+- Live app: [https://standby-titan.vercel.app]
+- How STANDBY uses TapeOut (in-app page): [https://standby-titan.vercel.app]/#/tapeout
 - Network: X Layer mainnet (chain 196)
 - Processor contract address: 0x526B96238cc418d909005e2E2D79e327da4BD0f7  (https://www.oklink.com/xlayer/address/0x526B96238cc418d909005e2E2D79e327da4BD0f7)
 - Circuit ID: 12  (taped out by wallet 0x51bd7D3e431062BD0b09B7c4eaDCe15B4ea8f8B4, block 77424765; NAND mint tx https://www.oklink.com/xlayer/tx/0xed52dd666b58cbad137a532143ba340f512aa3b557b6d6020e483a6b6c8801c6)
