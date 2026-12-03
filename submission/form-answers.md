@@ -15,11 +15,11 @@ STANDBY warns everyday people about dangerous links, scam messages, malicious fi
 - Live app: https://standby-titan.vercel.app
 - How STANDBY uses TapeOut (in-app page): https://standby-titan.vercel.app/#/tapeout
 - Network: X Layer mainnet (chain 196)
-- Processor contract address: 0x526B96238cc418d909005e2E2D79e327da4BD0f7  (https://www.oklink.com/xlayer/address/0x526B96238cc418d909005e2E2D79e327da4BD0f7)
-- Circuit ID: 12  (taped out by wallet 0x51bd7D3e431062BD0b09B7c4eaDCe15B4ea8f8B4, block 77424765; NAND mint tx https://www.oklink.com/xlayer/tx/0xed52dd666b58cbad137a532143ba340f512aa3b557b6d6020e483a6b6c8801c6)
-- Tape-out transaction: https://www.oklink.com/xlayer/tx/0xd20e2a3aa7aec4bdcbcc70899b3ffb1e20c5abd2e6d248f257c0b73d867bcde3
+- Processor contract address: 0x526B96238cc418d909005e2E2D79e327da4BD0f7  (https://www.oklink.com/x-layer/evm/address/0x526B96238cc418d909005e2E2D79e327da4BD0f7)
+- Circuit ID: 12  (taped out by wallet 0x51bd7D3e431062BD0b09B7c4eaDCe15B4ea8f8B4, block 77424765; NAND mint tx https://www.oklink.com/x-layer/evm/tx/0xed52dd666b58cbad137a532143ba340f512aa3b557b6d6020e483a6b6c8801c6)
+- Tape-out transaction: https://www.oklink.com/x-layer/evm/tx/0xd20e2a3aa7aec4bdcbcc70899b3ffb1e20c5abd2e6d248f257c0b73d867bcde3
 - Source code: https://github.com/xerxes-blip/standby
-- Demo video: [[VIDEO_URL]]
+- Demo video: https://youtu.be/_1m5Y-L9XuU
 
 ## Project description (product / service)
 Most people meet online threats in five places: links, messages, downloads, wallet transaction requests and public Wi-Fi. Security tools usually speak in jargon or hide their logic in a black box. STANDBY is a web app (browser extension and mobile next) that you paste or drop things into. It answers with a big green, amber or red card in plain words, says the verdict out loud, and tells you exactly what to do next.
@@ -87,7 +87,7 @@ STANDBY was started and built during the event window (first commit 1 Dec 2026).
 - 97 automated unit tests in total, plus an end-to-end QA run (Chromium and WebKit, desktop and mobile sizes, axe accessibility, RPC-failure and tampered-RPC checks).
 
 ## Team
-[[D's name / handle, role, contact]]
+Xerxes ⧉ (@Xerxes_sama). Contact: xerxessama8@gmail.com
 
 ## Anything else
 STANDBY is honest about limits: heuristics catch common scams, not all of them; the web version can't watch your browsing in the background yet (extension and app are on the roadmap). The TapeOut circuit makes the decision step public and verifiable; detection runs on the user's device to protect privacy.
