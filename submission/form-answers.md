@@ -3,7 +3,7 @@
 > Draft for D to review. The Google Form needs a Google sign-in, so its exact questions couldn't be read. These answers follow the
 > event page's stated requirements (web3.okx.com/xlayer/build-x-series). Paste each block into the matching field.
 > Deadline: **7 Dec 2026, 23:59 UTC = Mon 8 Dec, 00:59 Lagos time** (marked provisional on the event page).
-> Fill every `[[...]]` placeholder after the tape-out and deployment.
+
 
 ## Project name
 STANDBY: your personal digital security companion
@@ -70,7 +70,6 @@ The landing page includes an early-access sign-up with a three-question research
 - **`circuitInfo()` + `netlist()`:** used at start-up to prove the on-chain circuit equals the published policy (256/256 inputs).
 - **tapeout.net canvas:** the circuit ships as a canvas file and a BLIF so anyone can open it, simulate it and re-tape it.
 - **TapeKit:** used as the reference for X Layer contract addresses (factory `0x1f09…0761`) and RPC conventions.
-- [[Optional if done: hosted on X Layer DeWEB via HashPort / a TapeOut container]]
 
 ## New work completed during the event (all of it)
 STANDBY was started and built during the event window (first commit 1 Dec 2026). All of the following is new:
@@ -84,7 +83,7 @@ STANDBY was started and built during the event window (first commit 1 Dec 2026).
   - A mainnet rehearsal (eth_simulateV1) that mints NAND, tapes out and evaluates all 256 inputs on real X Layer state: 256/256 match.
   - A tape-out script with live fee checks.
   - A local rehearsal RPC.
-- 97 automated unit tests in total, plus an end-to-end QA run (Chromium and WebKit, desktop and mobile sizes, axe accessibility, RPC-failure and tampered-RPC checks).
+- 110 automated unit tests in total, plus an end-to-end QA run (Chromium and WebKit, desktop and mobile sizes, axe accessibility, RPC-failure and tampered-RPC checks).
 
 ## Team
 Xerxes ⧉ (@Xerxes_sama). Contact: xerxessama8@gmail.com
