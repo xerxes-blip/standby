@@ -6,6 +6,8 @@
 
 This is a working web MVP of STANDBY. Every check runs **on your device, offline**. Nothing you paste or drop is uploaded. Live threat-intel feeds are optional and **off by default**.
 
+**Launch:** [X thread and demo video](https://x.com/Xerxes_sama/status/2128348281260380259) ([text](docs/thread.md)) · [Article](https://x.com/Xerxes_sama/status/2128708798101569658) ([text](docs/article.md))
+
 ## What's inside
 
 | Page | What it does |
